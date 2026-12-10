@@ -764,6 +764,9 @@ function setImage(img, work) {
 function applyPlaceholder(frame, work) {
   if (!frame || !frame.style) return;
   frame.style.backgroundImage = work && work.lqip ? 'url("' + work.lqip + '")' : '';
+  // Ta sama pozycja co `object-position` obrazu (patrz setImage), żeby zaślepka
+  // trzymała się kadru pracy również wtedy, gdy `focus` nie jest wyśrodkowany.
+  frame.style.backgroundPosition = (work && work.focus) || '50% 50%';
 }
 
 // Ładowanie z wyprzedzeniem tylko wtedy, gdy nie kosztuje użytkownika danych:
@@ -862,17 +865,32 @@ function clampValue(value, min, max) {
   return value;
 }
 
-// Geometria gestu: pole (rect) + obraz w stanie 1× (offsetWidth/Height, czyli
-// wymiary układu — transformacja ich nie zmienia).
+// Geometria gestu: pole (rect) + prostokąt NARYSOWANEGO obrazu w stanie 1×.
+// Pudełko <img> wypełnia całe pole (CSS: width/height 100%), więc offsetWidth/
+// Height to jeszcze nie obraz: przy `object-fit: contain` obraz jest wpisany
+// w pole i wyśrodkowany. Prostokąt obrazu liczymy z proporcji pliku, dzięki
+// czemu powiększenie trafia dokładnie pod palec, a panoramy nie odsłaniają tła.
 function zoomGeometry(frame, image) {
   if (!frame || !image || typeof frame.getBoundingClientRect !== 'function') return null;
   const box = frame.getBoundingClientRect();
-  const baseWidth = image.offsetWidth;
-  const baseHeight = image.offsetHeight;
+  let baseWidth = image.offsetWidth;
+  let baseHeight = image.offsetHeight;
+  const ratio = image.naturalWidth && image.naturalHeight
+    ? image.naturalWidth / image.naturalHeight
+    : 0;
+  if (ratio > 0 && baseWidth > 0 && baseHeight > 0) {
+    // contain: obraz mieści się w polu w całości, więc jeden wymiar zostaje
+    // pełny, a drugi kurczy się do proporcji pliku.
+    if (baseWidth / baseHeight > ratio) baseWidth = baseHeight * ratio;
+    else baseHeight = baseWidth / ratio;
+  }
   if (!box || !box.width || !box.height || !baseWidth || !baseHeight) return null;
   return {
-    left: box.left + (box.width - baseWidth) / 2,
-    top: box.top + (box.height - baseHeight) / 2,
+    // origin transformacji (transform-origin: 0 0) to lewy górny róg pudełka
+    // <img>, czyli róg pola — dlatego granice liczymy od pola, a nie od
+    // wyśrodkowanego obrazu (jego przesunięcie ogarnia zoomPanLimits).
+    left: box.left,
+    top: box.top,
     width: box.width,
     height: box.height,
     baseWidth,

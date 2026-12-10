@@ -360,15 +360,18 @@ html, body {
 .artwork-image {
   /* ABSOLUTNIE, nie w przepływie: obraz nie może zmienić rozmiaru pola, nawet
      gdy dojedzie pełna rozdzielczość (kilka tysięcy px) albo gdy trwa zoom.
-     `inset: 0` + `margin: auto` + `max-*: 100%` dają dokładnie to samo
-     wyśrodkowanie i przycięcie do proporcji co wcześniejszy flex. */
+     PUDEŁKO = CAŁE POLE (`width/height: 100%`), a nie rozmiar obrazu —
+     `width: auto` było pułapką: element dostawał wtedy tzw. rozmiar logiczny
+     z `srcset`/`sizes` (np. `sizes: 510px` dawało obraz 510 px w polu 715 px),
+     więc obraz był mniejszy od pola, a zaślepka LQIP (tła `background-size:
+     contain`, liczona od POLA) wystawała wokół niego jako rozmyta ramka.
+     Teraz `object-fit: contain` wpisuje obraz dokładnie w ten sam prostokąt,
+     w którym maluje się LQIP: podmiana na pełny plik nic nie przesuwa i nic
+     nie wystaje. Gesty lupy liczą literbox z proporcji pliku — zoomGeometry. */
   position: absolute;
   inset: 0;
-  margin: auto;
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   display: block;
   /* LUPA: powiększanie "w miejscu palca" (transform-origin w lewym górnym
