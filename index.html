@@ -4,7 +4,48 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Tymon Wójcik — Portfolio</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=8ba9d8fd">
+
+  <!-- preload:first-work -->
+  <script>
+    /* Pierwsza praca galerii (generowane przez tools/build-images.py):
+       dane dla <link rel="preload">, żeby obraz zaczął się pobierać
+       przed app.js, a nie dopiero po nim. */
+    window.PORTFOLIO_FIRST_IMAGE = {
+    "src": "img/works/main-gallery/1024/img-4437.webp",
+    "sizes": "(min-width: 1000px) and (min-aspect-ratio: 1/1) 58vw, (min-width: 600px) 510px, 87vw",
+    "srcset": "img/works/main-gallery/720/img-4437.webp 720w, img/works/main-gallery/1024/img-4437.webp 1024w, img/works/main-gallery/1600/img-4437.webp 1600w, img/works/main-gallery/2048/img-4437.webp 2048w"
+  };
+  </script>
+<!-- /preload:first-work -->
+
+  <script>
+    /* Preload pierwszego obrazu galerii (dane wyżej pochodzą z build-images.py).
+       Bez tego obraz zaczyna się pobierać dopiero po sparsowaniu app.js — na
+       wolnym łączu to strata jednego RTT (~200-400 ms) na starcie.
+       Pomijamy, gdy adres od razu wskazuje inny widok albo inny slajd: wtedy
+       pobieranie pierwszej pracy byłoby marnowaniem danych (spec: szybkość). */
+    (function () {
+      var first = window.PORTFOLIO_FIRST_IMAGE;
+      if (!first) return;
+
+      var params = new URLSearchParams(window.location.hash.replace(/^#\/?/, ''));
+      var view = params.get('view');
+      if (view && view !== 'gallery') return;
+      if ((params.get('slide') || '0') !== '0') return;
+
+      var link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'image';
+      link.href = first.src;
+      if (first.srcset) {
+        link.setAttribute('imagesrcset', first.srcset);
+        link.setAttribute('imagesizes', first.sizes);
+      }
+      link.setAttribute('fetchpriority', 'high');
+      document.head.appendChild(link);
+    })();
+  </script>
 </head>
 <body>
   <div class="stage">
@@ -18,11 +59,17 @@
 
       <div class="gallery-content">
         <div class="artwork-container">
-          <img id="artwork-img" class="artwork-image" alt="Praca malarska">
+          <img id="artwork-img" class="artwork-image" alt="Praca malarska" decoding="async" fetchpriority="high">
         </div>
 
-        <div class="about-link-container">
-          <button id="about-link" class="about-link">o pracy</button>
+        <!-- Kolumna obok obrazu na desktopie (na telefonie: display: contents,
+             czyli "o pracy" zostaje w tym samym miejscu co wcześniej, a podpis
+             jest ukryty). Podpis wypełnia app.js -> renderCaption. -->
+        <div class="artwork-side">
+          <div id="artwork-caption" class="artwork-caption"></div>
+          <div class="about-link-container">
+            <button id="about-link" class="about-link">o pracy</button>
+          </div>
         </div>
 
         <nav class="navigator" aria-label="Nawigacja po pracach">
@@ -87,11 +134,15 @@
 
       <div class="gallery-content">
         <div class="artwork-container">
-          <img id="other-artwork-img" class="artwork-image" alt="Inna praca malarska">
+          <img id="other-artwork-img" class="artwork-image" alt="Inna praca malarska" decoding="async">
         </div>
 
-        <div class="about-link-container">
-          <button id="other-about-link" class="about-link">o pracy</button>
+        <!-- Kolumna obok obrazu na desktopie (patrz ekran A). -->
+        <div class="artwork-side">
+          <div id="other-artwork-caption" class="artwork-caption"></div>
+          <div class="about-link-container">
+            <button id="other-about-link" class="about-link">o pracy</button>
+          </div>
         </div>
 
         <nav class="navigator" aria-label="Nawigacja po innych pracach">
@@ -133,7 +184,8 @@
 
   </div>
 
-  <script src="data/works.js"></script>
-  <script src="app.js"></script>
+  <script src="data/images.js?v=8ba9d8fd"></script>
+  <script src="data/works.js?v=8ba9d8fd"></script>
+  <script src="app.js?v=8ba9d8fd"></script>
 </body>
 </html>

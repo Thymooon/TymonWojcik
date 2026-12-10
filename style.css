@@ -323,13 +323,32 @@ html, body {
   width: 100%;
   /* wysokość pola obrazu — sterowana z :root */
   height: calc(var(--artwork-height) * var(--uy));
+  /* Flex zostaje dla starszych układów, ale obraz jest dzieckiem absolutnym
+     (patrz .artwork-image), więc wyśrodkowanie robi jego `margin: auto`. */
   display: flex;
   justify-content: center;
-  align-items: center; /* Wyśrodkowanie obrazu w stałym polu */
+  align-items: center;
   margin-bottom: calc(var(--artwork-gap) * var(--uy));
+  /* ZAŚLEPKA (LQIP): app.js ustawia tu background-image z danych (rozmyta
+     miniaturka ~0,2 KB) i background-color = średnia barwa płótna. Prostokąt
+     "contain" pokrywa się z prostokątem obrazu, więc podmiana na pełny plik
+     nic nie przesuwa, a w czasie ładowania widać nową pracę, nie poprzednią. */
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
   /* LUPA (sekcja "Lupa obrazu" w app.js): powiększony obraz nie wychodzi
-     poza pole, a gesty czytamy sami — bez przewijania i bez natywnego zoomu. */
+     poza pole, a gesty czytamy sami — bez przewijania i bez natywnego zoomu.
+     `contain: paint` obcina także warstwę kompozytowaną (transform): Safari
+     potrafi zgubić samo `overflow: hidden`, gdy powiększony obraz dostanie
+     własną warstwę (translate3d / will-change) i wtedy obraz maluje się NAD
+     podpisem i nawigatorem, a te znikają z ekranu.
+     `position: relative` + `min-*: 0` — pole ma stały rozmiar: obraz jest
+     dzieckiem absolutnym (patrz .artwork-image), więc nie może go rozpychać. */
+  position: relative;
+  contain: paint;
   overflow: hidden;
+  min-width: 0;
+  min-height: 0;
   touch-action: none;
   cursor: zoom-in;
 }
@@ -339,6 +358,13 @@ html, body {
 }
 
 .artwork-image {
+  /* ABSOLUTNIE, nie w przepływie: obraz nie może zmienić rozmiaru pola, nawet
+     gdy dojedzie pełna rozdzielczość (kilka tysięcy px) albo gdy trwa zoom.
+     `inset: 0` + `margin: auto` + `max-*: 100%` dają dokładnie to samo
+     wyśrodkowanie i przycięcie do proporcji co wcześniejszy flex. */
+  position: absolute;
+  inset: 0;
+  margin: auto;
   max-width: 100%;
   max-height: 100%;
   width: auto;
@@ -369,6 +395,21 @@ html, body {
   .artwork-image.is-zooming {
     transition: none;
   }
+}
+
+/* Kolumna obok obrazu (ekrany A i D) — opakowanie podpisu pracy i linku
+   "o pracy". Na telefonie jest PRZEZROCZYSTE (display: contents), więc
+   "o pracy" zostaje dokładnie tam, gdzie było: w pionowym stosie
+   .gallery-content, pod obrazem. Na desktopie staje się prawą kolumną
+   (sekcja DESKTOP na końcu pliku). */
+.artwork-side {
+  display: contents;
+}
+
+/* Podpis pracy (tytuł / technika / wymiary · rok). Widoczny tylko na
+   desktopie — na telefonie tytuł i metryczka są wyłącznie na ekranie B. */
+.artwork-caption {
+  display: none;
 }
 
 
@@ -640,6 +681,426 @@ html, body {
 .stage.is-rotated .screen {
   padding-top: max(calc(var(--screen-pad-y) * var(--uy)), var(--sa-top));
   padding-bottom: max(calc(var(--screen-pad-y) * var(--uy)), var(--sa-bottom));
+}
+
+
+/* =====================================================================
+   DESKTOP — PLANSZA 16:9 (1600 × 900)
+   ---------------------------------------------------------------------
+   Włącza się od 1000 px szerokości i od proporcji 1:1 w górę (czyli na
+   laptopach i monitorach; telefon w poziomie i tablet w pionie zostają
+   przy układzie mobilnym).
+
+   POMYSŁ: strona jest planszą o proporcji 16:9 — jak slajd prezentacji
+   1600 × 900 — wpisaną w okno i wyśrodkowaną. Na ekranie 16:9 wypełnia
+   okno co do piksela, na 16:10 (np. 1440 × 900) zostają cienkie białe
+   listwy u góry i dołu, na 21:9 (2560 × 1080) — po bokach. Biel jest
+   tłem strony, a tła z twarzą (C, E, F) idą do krawędzi okna, więc listew
+   nie widać.
+
+   JEDNA SKALA:   --ds = 1 px planszy 1600 × 900
+       --ds: min(100cqw / 1600, 100cqh / 900)
+   i od razu  --ux: var(--ds); --uy: var(--ds).
+   Dlatego WSZYSTKIE reguły mobilne (calc(N * var(--ux))) działają tutaj
+   bez zmian — ten blok podaje tylko inne liczby. Pion = poziom = jedna
+   skala, bo plansza ma stałą proporcję.
+
+   MARGINESY PLANSZY: ekran = listwa + margines projektu (80 poziomo,
+   48 pionowo). Listwa to połowa różnicy między oknem a planszą, stąd
+   stałe 720 = 1600/2 - 80 i 402 = 900/2 - 48. Marginesy nigdy nie są
+   ujemne, bo --ds z definicji nie pozwala planszy przekroczyć okna.
+
+   TYPOGRAFIA jest skalowana razem z planszą i ma tylko DOLNĄ granicę
+   (max(min px, N × --ds)) — dzięki temu kolumna tekstu zachowuje stałą
+   liczbę znaków w linii na każdym rozmiarze okna, a na małych oknach
+   (1024 px) litery nie schodzą poniżej 13 px. Obraz, odstępy i strzałki
+   skalują się bez ograniczeń.
+
+   UKŁAD EKRANU A i D (dwie kolumny, wspólna siatka):
+        ┌────────────────────────────────┬──────────────────┐
+        │                                │  tytuł           │
+        │                                │  technika        │
+        │            OBRAZ               │  wymiary · rok   │
+        │      (max 928 × 686 jedn.)     │  o pracy         │
+        ├────────────────────────────────┤                  │
+        │        <<   [1/10]   >>        │                  │
+        └────────────────────────────────┴──────────────────┘
+   Kolumna obrazu dostaje całą wolną szerokość (928 jedn.), a obraz
+   mieści się w niej przez "contain": portret jest ograniczony
+   wysokością, pejzaż — szerokością. Prawa kolumna (--desk-side-width)
+   trzyma podpis i "o pracy", wyśrodkowane względem obrazu.
+
+   UWAGA: pole obrazu (928 × 686 jedn.) jest powtórzone w
+   tools/build-images.py (stałe DESKTOP_BOX_*); generator liczy z niego
+   podpowiedź "sizes" dla każdej pracy osobno. Zmieniasz tutaj => zmień tam.
+   ===================================================================== */
+@media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+  :root {
+    /* --- skala planszy 16:9 i marginesy (patrz komentarz wyżej) --- */
+    --ds: min(calc(100cqw / 1600), calc(100cqh / 900));
+    --ux: var(--ds);
+    --uy: var(--ds);
+    --board-pad-x: calc(50cqw - 720 * var(--ds));
+    --board-pad-y: calc(50cqh - 402 * var(--ds));
+
+    /* --- wspólne dla wszystkich ekranów --- */
+    --screen-pad-x: 80;
+    --screen-pad-y: 48;
+
+    /* --- nagłówek (ekrany A i D): menu / brand / en --- */
+    --header-gap: 36;
+    --header-inset-x: 0;
+    --header-gap-x: 40;
+    --header-brand-shift: 0;
+
+    /* --- ekrany A i D: obraz + prawa kolumna --- */
+    --desk-side-width: 440;   /* szerokość prawej kolumny (podpis + "o pracy") */
+    --desk-column-gap: 72;    /* odstęp obraz | podpis */
+    --desk-nav-gap: 24;       /* odstęp obraz -> nawigator */
+    --desk-caption-gap: 26;   /* odstęp podpis -> "o pracy" */
+    --artwork-gap: 0;         /* w siatce odstępy są wyżej */
+    --gallery-top: 0;
+    --about-link-height: 44;
+    --about-link-gap: 0;
+    --about-link-pad-y: 10;
+    --about-link-indent: 0;
+    --navigator-height: 40;
+    --navigator-gap: 0;
+    --nav-gap: 24;
+    --nav-arrow-size: 22;
+    --nav-btn-pad-y: 6;
+    --nav-btn-pad-x: 12;
+
+    /* --- podpis pracy (ekrany A i D) --- */
+    --fs-caption-title: 26;   /* kursywa, pogrubienie jak tytuł na B */
+    --fs-caption-meta: 14;    /* technika, wymiary · rok */
+
+    /* --- wielkości liter (baza dla clamp() w regułach niżej) --- */
+    --fs-header: 15;
+    --fs-about-link: 15;
+    --fs-counter: 15;
+    --fs-about-title: 38;
+    --fs-about-technique: 15;
+    --fs-body: 16;
+    --fs-bio: 17;
+    --fs-contact: 17;
+
+    /* --- strzałki --- */
+    --back-arrow-size: 64;
+    --back-arrow-gap: 12;
+
+    /* --- ekran B (o pracy): lewa kolumna = okładka, prawa = tekst --- */
+    --about-top-gap: 72;
+    --about-title-gap: 18;
+    --about-technique-gap: 0;
+    --about-technique-height: 24;
+    --about-description-gap: 0;
+    --about-footer-gap: 0;
+    --desk-about-column: 600;  /* szerokość każdej z dwóch kolumn */
+
+    /* --- ekran C (menu) --- */
+    --menu-top-gap: 64;
+    --menu-item-gap: 64;
+    --menu-indent: 40;
+    --menu-item-width: 520;
+
+    /* --- ekran E (bio) --- */
+    --bio-top-gap: 48;
+    --bio-bottom-gap: 0;
+    --bio-width: 620;         /* szerokość kolumny tekstu */
+
+    /* --- ekran F (kontakt) --- */
+    --contact-pad-y: 48;
+    --contact-arrow-gap: 72;
+    --contact-link-gap: 1;
+  }
+
+  /* ------------------------------------------------------------------
+     EKRANY: plansza zamiast całego okna
+     ------------------------------------------------------------------ */
+  .screen {
+    padding: var(--board-pad-y) var(--board-pad-x);
+  }
+
+  /* Ekrany A i D zdejmowały margines boczny, żeby obraz szedł od krawędzi
+     do krawędzi (mobile). Na desktopie obraz ma zostać wewnątrz planszy,
+     więc margines wraca, a nagłówek / "o pracy" / nawigator nie dokładają
+     już własnego (mają go z ekranu). */
+  #gallery-screen,
+  #other-gallery-screen {
+    padding-left: var(--board-pad-x);
+    padding-right: var(--board-pad-x);
+  }
+
+  #gallery-screen .header,
+  #other-gallery-screen .header,
+  #gallery-screen .about-link-container,
+  #other-gallery-screen .about-link-container,
+  #gallery-screen .navigator,
+  #other-gallery-screen .navigator {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  /* Kontakt ma własny pionowy margines — niech też liczy się od planszy. */
+  .contact-screen {
+    padding-top: var(--board-pad-y);
+    padding-bottom: var(--board-pad-y);
+  }
+
+  /* ------------------------------------------------------------------
+     TYPOGRAFIA: max(min px, N × --ds)
+     ---------------------------------------------------------------------
+     Litery skalują się RAZEM z planszą — jak w powiększonym plakacie.
+     Dzięki temu kolumna tekstu ma zawsze tyle samo znaków w linii, czy
+     okno ma 1000 px, czy 2560: szerokość kolumny i stopień pisma rosną
+     w tej samej proporcji (przy samym clamp() z górnym limitem na 2560 px
+     wiersz miałby ~100 znaków). Dolna granica pilnuje czytelności na
+     małych oknach: 15 × 0,64 = 9,6 px na 1024 px byłoby nie do czytania.
+     ------------------------------------------------------------------ */
+  .header,
+  .about-top-bar {
+    font-size: max(13px, calc(var(--fs-header) * var(--ds)));
+  }
+
+  .about-link {
+    font-size: max(13px, calc(var(--fs-about-link) * var(--ds)));
+  }
+
+  .counter {
+    font-size: max(13px, calc(var(--fs-counter) * var(--ds)));
+  }
+
+  .about-title-block {
+    font-size: max(26px, calc(var(--fs-about-title) * var(--ds)));
+    /* ta sama zasada co na telefonie: pole ma zawsze 3 linijki, więc krótszy
+       tytuł nie przesuwa techniki, opisu ani stopki */
+    height: calc(3 * 1.3 * max(26px, calc(var(--fs-about-title) * var(--ds))));
+    margin-bottom: calc(var(--about-title-gap) * var(--ds));
+  }
+
+  /* technika: na telefonie ma stałą wysokość jednej linijki. Tutaj wysokość
+     jest naturalna, żeby nic nie ucinało liter. */
+  .about-technique {
+    font-size: max(13px, calc(var(--fs-about-technique) * var(--ds)));
+    height: auto;
+    line-height: 1.5;
+  }
+
+  .about-description {
+    font-size: max(13.5px, calc(var(--fs-body) * var(--ds)));
+    line-height: 1.6;
+  }
+
+  .about-footer {
+    font-size: max(13px, calc(var(--fs-body) * var(--ds)));
+  }
+
+  .bio-text {
+    font-size: max(14px, calc(var(--fs-bio) * var(--ds)));
+  }
+
+  .contact-link {
+    font-size: max(13px, calc(var(--fs-contact) * var(--ds)));
+    letter-spacing: 0.02em;
+  }
+
+  /* ------------------------------------------------------------------
+     EKRAN A i D: obraz + kolumna podpisu (jedna siatka na oba ekrany)
+     ------------------------------------------------------------------ */
+  #gallery-screen .gallery-content,
+  #other-gallery-screen .gallery-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(var(--desk-side-width) * var(--ds));
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "art  side"
+      "nav  side";
+    column-gap: calc(var(--desk-column-gap) * var(--ds));
+    row-gap: calc(var(--desk-nav-gap) * var(--ds));
+    align-items: stretch;
+    padding-top: 0;
+  }
+
+  /* obraz wypełnia całą wysokość lewej kolumny */
+  #gallery-screen .artwork-container,
+  #other-gallery-screen .artwork-container {
+    grid-area: art;
+    height: 100%;
+    margin-bottom: 0;
+  }
+
+  /* "o pracy" i nawigator nie potrzebują już własnych odstępów */
+  #gallery-screen .navigator,
+  #other-gallery-screen .navigator {
+    grid-area: nav;
+    margin-bottom: 0;
+  }
+
+  /* prawa kolumna: podpis + "o pracy", wyśrodkowane względem obrazu */
+  .artwork-side {
+    grid-area: side;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: calc(var(--desk-caption-gap) * var(--ds));
+    min-height: 0;
+  }
+
+  .artwork-caption {
+    display: block;
+  }
+
+  .caption-title {
+    font-size: max(17px, calc(var(--fs-caption-title) * var(--ds)));
+    font-style: italic;
+    font-weight: bold;
+    line-height: 1.25;
+    /* łamanie "po równo" naturalne dla przeglądarki; app.js nie dzieli tego
+       tekstu, więc tytuł w podpisie nigdy nie jest ucinany */
+    text-wrap: balance;
+    margin-bottom: calc(12 * var(--ds));
+  }
+
+  .caption-technique,
+  .caption-meta {
+    font-size: max(12px, calc(var(--fs-caption-meta) * var(--ds)));
+    color: #555;
+    line-height: 1.5;
+  }
+
+  .caption-meta {
+    margin-top: calc(6 * var(--ds));
+  }
+
+  /* "o pracy" w kolumnie podpisu jest wyrównane do lewej (na telefonie stoi
+     pod obrazem, na środku) */
+  #gallery-screen .about-link-container,
+  #other-gallery-screen .about-link-container {
+    height: auto;
+    justify-content: flex-start;
+    text-align: left;
+    margin-bottom: 0;
+  }
+
+  /* ------------------------------------------------------------------
+     EKRAN B (o pracy): lewa kolumna = okładka (tytuł, technika), prawa =
+     długi tekst, a stopka (wymiary / rok) idzie pod całą szerokością
+     planszy jak w mockupie: wymiary przy lewej krawędzi, rok przy prawej.
+     ------------------------------------------------------------------ */
+  #about-screen.active {
+    display: grid;
+    grid-template-columns: calc(var(--desk-about-column) * var(--ds)) calc(var(--desk-about-column) * var(--ds));
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "top   top"
+      "title desc"
+      "tech  desc"
+      ".     desc"
+      "foot  foot";
+    justify-content: space-between;
+  }
+
+  #about-screen .about-top-bar {
+    grid-area: top;
+  }
+
+  #about-title-block {
+    grid-area: title;
+  }
+
+  #about-technique {
+    grid-area: tech;
+  }
+
+  #about-description {
+    grid-area: desc;
+    /* min-height: 0 — bez tego długi tekst nie przewijałby się w środku
+       kolumny, tylko rozpychał siatkę (spec §6a: dokument się nie przewija) */
+    min-height: 0;
+    margin-bottom: 0;
+  }
+
+  #about-screen .about-footer {
+    grid-area: foot;
+    margin-bottom: 0;
+  }
+
+  /* ------------------------------------------------------------------
+     EKRAN C (menu): napisy większe, wyśrodkowane w pionie. Zdjęcie twarzy
+     pokazane w CAŁOŚCI (auto 100%) zamiast "cover": oryginał ma 555 px
+     szerokości, więc rozciągnięty na szerokość monitora byłby rozmytą
+     plamą. Kadr ma białe brzegi, więc wtapia się w tło bez szwu.
+     ------------------------------------------------------------------ */
+  .menu-screen {
+    background-size: auto 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+  }
+
+  .menu-links-container {
+    flex: 1;
+    justify-content: center;
+  }
+
+  /* ------------------------------------------------------------------
+     EKRAN E (bio): zdjęcie twarzy w CAŁOŚCI, przy prawej krawędzi okna
+     (auto 100%), tekst w kolumnie przy lewej — czyta się na białym, a nie
+     na twarzy. Na telefonie zdjęcie zostaje pełnoekranowe (cover), bo tam
+     kadr pionowy i ekran pionowy to ta sama proporcja.
+     ------------------------------------------------------------------ */
+  .bio-screen {
+    background-size: auto 100%;
+    background-repeat: no-repeat;
+    background-position: right center;
+  }
+
+  .bio-text {
+    max-width: calc(var(--bio-width) * var(--ds));
+  }
+
+  /* ------------------------------------------------------------------
+     MYSZ: delikatny sygnał klikalności i widoczny fokus z klawiatury.
+     Telefon tego nie widzi (nie ma hovera ani klawiatury).
+     ------------------------------------------------------------------ */
+  .header a,
+  .header button,
+  .about-link,
+  .nav-btn,
+  .menu-item-btn,
+  .back-arrow,
+  .contact-link {
+    transition: opacity 0.15s ease;
+  }
+
+  .header a:hover,
+  .header button:hover,
+  .about-link:hover,
+  .menu-item-btn:hover,
+  .back-arrow:hover,
+  .contact-link:hover,
+  .nav-btn:not(:disabled):hover {
+    opacity: 0.55;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--link-color);
+    outline-offset: 4px;
+  }
+}   /* ================= koniec sekcji DESKTOP (16:9) ================== */
+
+/* Przeglądarki bez container queries (starsze Safari/Firefox): ta sama
+   plansza, ale liczona z jednostek okna. Musi stać PO sekcji DESKTOP,
+   bo podmienia jej --ds (a przez to --ux i --uy). */
+@supports not (container-type: size) {
+  @media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+    :root {
+      --ds: min(calc(100vw / 1600), calc(100svh / 900));
+      --board-pad-x: calc(50vw - 720 * var(--ds));
+      --board-pad-y: calc(50svh - 402 * var(--ds));
+    }
+  }
 }
 
 

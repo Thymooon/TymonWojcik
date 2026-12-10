@@ -74,11 +74,40 @@ function boot() {
 function normalizeData(raw) {
   const source = raw && typeof raw === 'object' ? raw : {};
   return {
-    works: Array.isArray(source.works) ? source.works : [],
-    otherWorks: Array.isArray(source.otherWorks) ? source.otherWorks : [],
+    works: withImageVariants(Array.isArray(source.works) ? source.works : []),
+    otherWorks: withImageVariants(Array.isArray(source.otherWorks) ? source.otherWorks : []),
     bio: source.bio || {},
     contact: source.contact || {}
   };
+}
+
+// Manifest obrazów z data/images.js (generowany: tools/build-images.py).
+function imageVariants() {
+  if (typeof window === 'undefined') return {};
+  return window.PORTFOLIO_IMAGES || {};
+}
+
+// Praca + warianty jej obrazu:
+//   image  — to, co leci na start (wariant ~1024 px dobrany przez srcset),
+//   full   — pełna rozdzielczość, dowożona dopiero przy powiększeniu,
+//   lqip   — rozmyta miniaturka (base64) widoczna natychmiast po zmianie
+//            slajdu, jeszcze przed pobraniem pliku.
+// Brak wpisu w manifeście (nowy plik bez uruchomienia generatora) => praca
+// działa jak dotąd, w jednym rozmiarze — nic nie pęka.
+function withImageVariants(list) {
+  const variants = imageVariants();
+  return list.map((work) => {
+    if (!work || !work.image) return work;
+    const variant = variants[work.image];
+    if (!variant || !variant.src) return work;
+    return Object.assign({}, work, {
+      full: variant.full || work.image,
+      image: variant.src,
+      srcset: variant.srcset || '',
+      sizes: variant.sizes || '100vw',
+      lqip: variant.lqip || ''
+    });
+  });
 }
 
 // Zwraca wartość pola w bieżącym języku; brak wersji EN => wartość PL (spec §8).
@@ -141,6 +170,11 @@ function cacheDom() {
   dom.otherNextBtn = document.getElementById('other-next-btn');
   dom.otherCounter = document.getElementById('other-counter');
   dom.otherBackBtn = document.getElementById('other-back-btn');
+
+  // Podpis pracy obok obrazu (tylko desktop — na telefonie element jest ukryty,
+  // patrz style.css: sekcja DESKTOP).
+  dom.artworkCaption = document.getElementById('artwork-caption');
+  dom.otherArtworkCaption = document.getElementById('other-artwork-caption');
 
   // Pola obrazów (rodzic <img>) — w nich działa lupa, patrz sekcja "Lupa obrazu"
   dom.artworkFrame = dom.artworkImg ? dom.artworkImg.parentElement || null : null;
@@ -376,6 +410,7 @@ function renderGallery() {
 
   resetZooms();
   setImage(dom.artworkImg, work);
+  renderCaption(dom.artworkCaption, work);
 
   if (dom.counter) dom.counter.textContent = '[' + (total ? state.slide + 1 : 0) + '/' + total + ']';
   if (dom.prevBtn) dom.prevBtn.disabled = state.slide <= 0;
@@ -393,6 +428,7 @@ function renderOtherGallery() {
 
   resetZooms();
   setImage(dom.otherArtworkImg, work);
+  renderCaption(dom.otherArtworkCaption, work);
 
   if (dom.otherCounter) dom.otherCounter.textContent = '[' + (total ? state.otherSlide + 1 : 0) + '/' + total + ']';
   if (dom.otherPrevBtn) dom.otherPrevBtn.disabled = state.otherSlide <= 0;
@@ -400,6 +436,38 @@ function renderOtherGallery() {
   if (dom.otherAboutLink) dom.otherAboutLink.disabled = !work;
 
   preloadNeighbours(data.otherWorks, state.otherSlide);
+}
+
+/* --- Podpis pracy (ekrany A i D, widoczny na desktopie) ------------ */
+
+// Na telefonie ekran A pokazuje tylko obraz, a tytuł i metryczka czekają na
+// ekranie B (spec §3A). Na szerokim ekranie obok obrazu jest na nie miejsce,
+// więc podpis jest widoczny od razu (style.css: sekcja DESKTOP). To ten sam
+// element, który na telefonie ma display: none — mobile nic nie zyskuje ani
+// nie traci.
+//
+// Tytuł idzie tu BEZ wymuszonych łamań ("|") i bez limitu linijek: w podpisie
+// zawija się sam i nigdy nie jest ucinany (inaczej niż blok tytułu na ekranie
+// B, który ma stałą wysokość trzech linijek).
+function renderCaption(container, work) {
+  if (!container) return;
+
+  container.textContent = '';
+  if (!work) return;
+
+  captionLine(container, 'caption-title', titlePlain(work));
+  captionLine(container, 'caption-technique', localize(work.technique));
+  captionLine(container, 'caption-meta', [work.dimensions, work.year].filter(Boolean).join(' · '));
+}
+
+// Jedna linijka podpisu jako <div> (bez innerHTML — spec: bez wstrzykiwania HTML).
+// Pusta treść => element nie powstaje, więc nie zostają puste odstępy.
+function captionLine(container, className, text) {
+  if (!text) return;
+  const line = document.createElement('div');
+  line.className = className;
+  line.textContent = text;
+  container.appendChild(line);
 }
 
 /* --- Ekran B: o pracy --------------------------------------------- */
@@ -657,10 +725,16 @@ function renderContact() {
 function setImage(img, work) {
   if (!img) return;
 
+  const frame = img.parentElement || null;
+
   if (!work || !work.image) {
     img.removeAttribute('src');
     img.removeAttribute('srcset');
+    img.removeAttribute('sizes');
+    img.dataset.full = '';
+    img.dataset.fullLoaded = '';
     img.alt = '';
+    applyPlaceholder(frame, null);
     return;
   }
 
@@ -672,20 +746,76 @@ function setImage(img, work) {
     img.removeAttribute('sizes');
   }
 
+  // Pełna rozdzielczość czeka w danych slajdu — do <img> trafia tylko po
+  // powiększeniu (upgradeArtwork), więc zwykłe oglądanie jej nie pobiera.
+  img.dataset.full = work.full || '';
+  img.dataset.fullLoaded = '';
+
   img.style.objectPosition = work.focus || '50% 50%';
   img.alt = titlePlain(work) || 'Praca malarska';
+  applyPlaceholder(frame, work);
   img.src = work.image;
 }
 
-// Podczas oglądania slajdu ładujemy z wyprzedzeniem sąsiednie (spec §5).
+// Zaślepka pola obrazu: rozmyta miniaturka (~0,2 KB base64) malowana dokładnie
+// w prostokącie obrazu (background-size: contain). Widać ją natychmiast po
+// zmianie slajdu — zamiast poprzedniej pracy wiszącej na ekranie, dopóki nowy
+// plik nie dojedzie (spec: szybkość ładowania).
+function applyPlaceholder(frame, work) {
+  if (!frame || !frame.style) return;
+  frame.style.backgroundImage = work && work.lqip ? 'url("' + work.lqip + '")' : '';
+}
+
+// Ładowanie z wyprzedzeniem tylko wtedy, gdy nie kosztuje użytkownika danych:
+// pomijamy tryb oszczędzania i sieci 2G (spec: szybkość ładowania).
+function shouldPreload() {
+  const connection = typeof navigator !== 'undefined' ? navigator.connection : null;
+  if (!connection) return true;
+  if (connection.saveData) return false;
+  return !/^(slow-)?2g$/.test(connection.effectiveType || '');
+}
+
+// Podczas oglądania slajdu ładujemy z wyprzedzeniem sąsiednie (spec §5) — ale
+// TEN SAM wariant, który wybierze <img> (srcset/sizes), nie pełną rozdzielczość.
+function preloadArtwork(work) {
+  if (!work || !work.image || preloadedImages.has(work.image)) return;
+  preloadedImages.add(work.image);
+  const image = new Image();
+  if (work.srcset) {
+    image.sizes = work.sizes || '100vw'; // kolejność ma znaczenie: najpierw srcset/sizes
+    image.srcset = work.srcset;
+  }
+  image.src = work.image;
+}
+
 function preloadNeighbours(list, index) {
-  [index - 1, index + 1].forEach((neighbourIndex) => {
-    const work = list[neighbourIndex];
-    if (!work || !work.image || preloadedImages.has(work.image)) return;
-    preloadedImages.add(work.image);
-    const image = new Image();
-    image.src = work.image;
-  });
+  if (!shouldPreload()) return;
+  [index - 1, index + 1].forEach((neighbourIndex) => preloadArtwork(list[neighbourIndex]));
+}
+
+// Pełna rozdzielczość dowożona DOPIERO po tapnięciu w lupę. Kto nie powiększa,
+// nie płaci za nią w pierwszym ładowaniu. Do czasu jej przyjścia przeglądarka
+// skaluje wariant 1024 px (bez migotania), potem podmienia bitmapę na ostrą.
+// Jeśli plik się nie wczyta (404, brak sieci), zostajemy przy wariancie.
+function upgradeArtwork(img) {
+  if (!img || !img.dataset) return;
+  const full = img.dataset.full;
+  if (!full || img.dataset.fullLoaded === '1') return;
+  img.dataset.fullLoaded = '1'; // jedna próba na slajd — kolejne tapnięcia to cache
+
+  const probe = new Image();
+  const apply = () => {
+    if (!probe.naturalWidth) return;       // plik nie doszedł — zostaje 1024 px
+    if (img.dataset.full !== full) return; // slajd zdążył się zmienić
+    // src jest ignorowany, dopóki <img> ma srcset — dlatego zdejmujemy warianty.
+    img.removeAttribute('srcset');
+    img.removeAttribute('sizes');
+    img.src = full;
+  };
+
+  probe.src = full;
+  if (probe.decode) probe.decode().then(apply, () => {});
+  else probe.onload = apply;
 }
 
 /* --- Lupa obrazu: tap = przybliżenie, tap = powrót (ekrany A i D) --- */
@@ -847,6 +977,7 @@ function createZoom(frame, image) {
   }
 
   function zoomIn(clientX, clientY) {
+    upgradeArtwork(image); // pełna rozdzielczość — dopiero teraz, na żądanie
     const geometry = zoomGeometry(frame, image);
     if (!geometry) return;
 
@@ -1026,7 +1157,13 @@ function updateRotation() {
   if (!dom.stage) return;
 
   const behaviour = SCREEN_BEHAVIOUR[state.view] || {};
-  const shouldRotate = Boolean(behaviour.lockPortrait) && isCoarsePointer() && isLandscape();
+  // Plansza desktopowa (16:9) jest już pozioma i mieści się w oknie, więc na
+  // dotykowym laptopie/tablecie w poziomie obrót nie ma czego naprawiać —
+  // a odwróciłby cały układ (style.css: sekcja DESKTOP ma ten sam warunek).
+  const shouldRotate = Boolean(behaviour.lockPortrait)
+    && !isDesktopLayout()
+    && isCoarsePointer()
+    && isLandscape();
 
   if (!shouldRotate) {
     dom.stage.classList.remove('is-rotated', 'rot-ccw', 'rot-cw');
@@ -1076,6 +1213,15 @@ function deviceAngle() {
 
 function isCoarsePointer() {
   return window.matchMedia ? window.matchMedia('(pointer: coarse)').matches : false;
+}
+
+// Ten sam próg, od którego włącza się układ desktopowy (style.css: sekcja DESKTOP).
+// Trzymamy go w jednym miejscu także tutaj, bo obrót ekranu (sekcja 6) nie ma
+// sensu na planszy 16:9.
+function isDesktopLayout() {
+  return window.matchMedia
+    ? window.matchMedia('(min-width: 1000px) and (min-aspect-ratio: 1/1)').matches
+    : false;
 }
 
 function isLandscape() {

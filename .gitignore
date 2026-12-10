@@ -1,0 +1,6 @@
+# Pliki systemowe macOS — nie trzymamy ich w repozytorium
+.DS_Store
+
+# Śmieci Pythona z tools/build-images.py
+__pycache__/
+*.pyc

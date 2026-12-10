@@ -7,7 +7,7 @@ Strona jest budowana wg mockupów (pliki `mockups/*.png`) oraz tego dokumentu. G
 - Portfolio malarskie, **mobile-first, orientacja pionowa**. Mockup istnieje tylko w wersji na telefon.
 - Strona statyczna: czysty HTML, CSS i vanilla JS, bez frameworków i bez kroku build. **[założenie]**
 - **Na razie tylko wersja polska ma właściwą treść.** Tłumaczenia są na później. Mechanizm dwujęzyczny ma być jednak od razu przygotowany jako szkielet: przycisk `en` w nagłówku działa i przełącza na wersję angielską, która jest na razie **dokładnym powtórzeniem wersji polskiej** (ta sama treść i te same grafiki). Szczegóły w sekcji 8.
-- **Desktop jest poza zakresem na tym etapie.** Nie projektuj ani nie testuj układu na szerokich ekranach, nie dodawaj dla niego osobnych reguł. Wystarczy, że strona nie wyglądałaby na nim zepsuta w sposób oczywisty (np. brak poziomego scrolla); dopracujemy to później.
+- **Desktop ma osobny układ 16:9** (sekcja 10). Telefon i tablet w pionie zostają przy układzie mobilnym z mockupów; od 1000 px szerokości i proporcji 1:1 w górę włącza się plansza 1600 × 900 z dwukolumnową galerią.
 - Szybkość ładowania ma znaczenie: obrazy prac w `srcset`, lazy-load, preload sąsiednich slajdów.
 - Dostępność: `alt` do obrazów prac, `aria-label` do strzałek, `lang` na `<html>` zgodny z faktycznym językiem treści (sekcja 8).
 
@@ -115,6 +115,50 @@ projekt/
 - **Tła z twarzą** ("all over"): w `img/background/`; rastry, WebP lub JPG w skali szarości, w 2 rozmiarach (`srcset`). Nie wektoryzuj. Skalowanie przez `object-fit: cover`; punkt ostrości (twarz w kadrze) ustawiony w `object-position` osobno dla każdego tła.
 - **Obrazy prac** (`works/`): WebP lub JPG w kilku szerokościach (`srcset`/`sizes`), pierwszy obraz bez lazy-load, reszta z lazy-load. Podczas oglądania slajdu załaduj z wyprzedzeniem sąsiednie.
 
+### Warianty obrazów (`tools/build-images.py`)
+
+Pole obrazu ma ok. 340 × 530 px CSS, czyli ~1020 px urządzenia przy DPR 3. Oryginały mają 3200–3400 px, bo były przygotowane pod powiększenie 3× — wysyłanie ich w całości to ~1 MB na slajd (cała galeria 6,8 MB). Dlatego **po każdej zmianie zdjęć** uruchom:
+
+```
+python3 tools/build-images.py
+```
+
+Skrypt zapisuje warianty 720/1024/1600/2048 px (WebP) w podkatalogach obok oryginałów, generuje `data/images.js` (srcset, sizes, LQIP, ścieżka do pełnej rozdzielczości) i wstawia do `index.html` blok preloadu pierwszej pracy. `app.js` scala ten manifest z danymi prac: na ekran idzie wariant ~1024 px, a pełny plik dojeżdża **dopiero po tapnięciu w lupę** (`upgradeArtwork`). `data/images.js` jest generowany — nie edytuj go ręcznie.
+
+`sizes` jest liczone **osobno dla każdej pracy**, z jej proporcji: generator zna pole obrazu na planszy desktopowej (928 × 686 jednostek, sekcja 10) i wie, czy praca jest ograniczona wysokością (portret), czy szerokością (pejzaż), więc podaje realną szerokość w `vw` zamiast jednej wartości dla wszystkich. Warunek `(min-width: 1000px) and (min-aspect-ratio: 1/1)` to dokładnie ten sam próg, od którego włącza się układ desktopowy. Efekt: na Retinie 1440 px pejzaż dostaje 2048 px, a wąski portret — 1024 px, bo tyle ma na ekranie.
+
+Dodatki: zaślepka LQIP (~0,2 KB base64) widoczna natychmiast po zmianie slajdu, preload sąsiadów w tym samym wariancie co `<img>` (pomijany przy `saveData` i sieci 2G), `decode()` przed podmianą na pełną rozdzielczość (bez migotania). Efekt: pierwszy slajd 1071 KB → 39 KB, cała galeria startowa → 1,2 MB.
+
+### Pamięć podręczna (`?v=` w `index.html`)
+
+`index.html` wciąga `style.css`, `app.js`, `data/images.js` i `data/works.js`
+z wersją w adresie (`style.css?v=8ba9d8fd`). Wersja to 8 znaków skrótu SHA-1
+z treści tych czterech plików, dopisywana przez `tools/build-images.py`
+(`write_asset_versions()`), więc **po każdej zmianie plików strony uruchom
+generator** — inaczej przeglądarka może dalej pokazywać starą wersję, co przy
+otwieraniu `index.html` wprost z dysku (`file://`) zdarza się nagminnie.
+
+```bash
+python3 tools/build-images.py               # po zmianie zdjęć: przebudowa wariantów
+python3 tools/build-images.py --versions    # po zmianie CSS/JS: tylko podbicie ?v=
+```
+
+`--versions` nie rusza obrazów (trwa ułamek sekundy), więc to on jest
+właściwym poleceniem przy każdej edycji `style.css`, `app.js` czy `data/*.js`.
+
+Gdy mimo to widzisz starą stronę, sprawdź po kolei:
+
+1. **Czy to na pewno ten folder** — obok leży archiwalne `projekt backup/`
+   z własnym, starym `index.html` (4,6 KB, same ekrany mobilne). Otwieraj
+   `nowa strona z portfolio/projekt/index.html`.
+2. **Wymuś Odśwież** — `Cmd+Option+R` (Safari: najpierw `Cmd+Option+E`,
+   czyli wyczyszczenie cache).
+3. **Rozmiar okna** — od 1000 px szerokości i dłuższego boku w poziomie;
+   w węższym lub pionowym oknie celowo działa układ mobilny (sekcja 10).
+4. **Konsola (⌥⌘I)** — brak czerwonych błędów; przy braku `style.css`
+   strona byłaby nieostylowana.
+
+
 ## 6. Obrót ekranu (iOS Safari i inne przeglądarki mobilne)
 
 **Wymaganie.** Na ekranie Kontakt układ ma **zostać w miejscu względem ekranu urządzenia** po obróceniu telefonu: nie wolno mu przeliczyć się na układ poziomy jak standardowej stronie. Po obróceniu telefonu o 90° zgodnie z ruchem wskazówek zegara pionowy tekst staje się poziomy i czytelny. Efekt ma być taki jak przy włączonej blokadzie orientacji w iOS. Zrób to przez flagę per ekran (`lockPortrait`), tak żeby dało się ją łatwo włączyć dla innych ekranów lub całej strony.
@@ -186,3 +230,80 @@ Mockupy są narysowane na kanwie **375 × 812** (szerokość × wysokość, w pi
 2. Ekrany C, D, E z grafikami (placeholdery, jeśli SVG jeszcze nie ma).
 3. Ekran F i obsługa obrotu (sekcja 6).
 4. Szkielet wersji angielskiej (kopia PL, bez tłumaczeń), optymalizacja obrazów, test na telefonie.
+5. Wersja desktopowa 16:9 (sekcja 10).
+
+## 10. Desktop — plansza 16:9
+
+Włącza się od **1000 px szerokości** i **proporcji 1:1 w górę**
+(`@media (min-width: 1000px) and (min-aspect-ratio: 1/1)` w `style.css`).
+Telefon w poziomie i tablet w pionie zostają przy układzie mobilnym.
+
+**Model: plansza 16:9 wpisana w okno.** Układ jest zaprojektowany na planszy
+1600 × 900 jednostek (ta sama zasada co makieta 375 × 812 na telefonie)
+i skalowany jednym mnożnikiem:
+
+```
+--ds: min(100cqw / 1600, 100cqh / 900)      /* 1 px planszy */
+--ux: var(--ds);  --uy: var(--ds);
+```
+
+Na oknie 16:9 plansza wypełnia okno co do piksela, na 16:10 (1440 × 900)
+zostają cienkie białe listwy u góry i dołu, na 21:9 (2560 × 1080) — po bokach.
+Biel jest tłem strony, a tła z twarzą idą do krawędzi okna, więc listew nie widać.
+Ponieważ `--ux` i `--uy` są tu równe, **wszystkie reguły mobilne działają bez
+zmian** — sekcja desktopowa podaje tylko inne liczby. Marginesy planszy to
+`--board-pad-x/y` = połowa listwy + margines projektu (80 / 48 jednostek).
+
+**Typografia** skaluje się razem z planszą i ma tylko **dolną granicę**
+(`max(min px, N × --ds)`): dzięki temu kolumna tekstu zachowuje stałą liczbę
+znaków w linii na każdym rozmiarze okna (przy samym `clamp()` z górnym limitem
+wiersz na 2560 px miałby ~100 znaków), a na oknie 1024 px litery nie schodzą
+poniżej 13 px. Obraz, odstępy i strzałki skalują się bez ograniczeń.
+
+**Układ ekranów:**
+
+- **A / D (galeria, inne prace):** dwie kolumny w jednej siatce. Obraz
+  dostaje całą wolną szerokość (pole 928 × 686 jednostek, obraz „contain"),
+  pod nim — wyśrodkowany — nawigator. Prawa kolumna (440 jednostek) trzyma
+  **podpis pracy**: tytuł (kursywa, pogrubienie — jak na ekranie B), technika
+  i `wymiary · rok`, a pod nimi link `o pracy`. Podpis jest wyśrodkowany
+  względem obrazu i **nie jest ucinany** (zawija się sam; app.js nie dzieli go
+  na linijki). Na telefonie ten element jest ukryty (`display: none`), a `o pracy`
+  zostaje tam, gdzie było, bo `.artwork-side` ma `display: contents`.
+- **B (o pracy):** lewa kolumna = okładka (tytuł, technika), prawa = długi opis
+  (kolumna 600 jednostek ≈ 75 znaków w linii, przewija się w środku, jak na
+  telefonie). Stopka z wymiarami i rokiem rozciąga się pod całą szerokością
+  planszy jak w mockupie: wymiary przy lewej krawędzi, rok przy prawej.
+- **C (menu):** napisy SVG większe (520 jednostek) i wyśrodkowane w pionie.
+  Zdjęcie twarzy pokazane **w całości** (`background-size: auto 100%`) zamiast
+  `cover`, bo oryginał ma tylko 555 px szerokości — rozciągnięty na monitor
+  byłby rozmytą plamą, a tak jego białe brzegi wtapiają się w tło.
+- **E (bio):** tekst w kolumnie 620 jednostek przy lewej krawędzi, zdjęcie
+  twarzy w całości przy prawej. Tekst czyta się na białym, nie na twarzy.
+- **F (kontakt):** bez zmian w pomyśle — trzy obrócone linki rozłożone na całą
+  szerokość planszy, strzałka powrotu w lewym górnym rogu.
+
+**Mysz:** kliknięcie w obraz = powiększenie 2× (na dotyku 3×) i dopiero wtedy
+pełna rozdzielczość — bez zmian w logice. Linki i przyciski mają delikatny
+hover (`opacity`) i widoczny fokus z klawiatury (`:focus-visible`).
+
+**Pole obrazu ma stały rozmiar.** `.artwork-container` trzyma sztywne
+928 × 686 jednostek, ma `contain: paint`, a `<img>` jest w nim **dzieckiem
+absolutnym** (`inset: 0; margin: auto; max-width/height: 100%`). Obraz nie może
+więc zmienić rozmiaru pola: ani gdy dojdzie pełna rozdzielczość (kilka tysięcy
+px), ani w trakcie powiększania. Wcześniejszy wariant (obraz w przepływie,
+wyśrodkowany flexem) przy proporcji 1,3410 (np. „Emigracja…", 70 × 120 cm)
+rósł do 928 × 692 i **rozpychał pole**, przesuwając nawigator i podpis o 6 px
+w dół; teraz pole zawsze ma 928 × 686, a obraz mieści się w nim z zachowaniem
+proporcji. `contain: paint` obcina także warstwę kompozytowaną, więc
+powiększony obraz nie wychodzi nad nawigator ani podpis (Safari gubił samo
+`overflow: hidden` na transformowanym dziecku).
+
+**Ograniczenia modelu:** okno węższe niż 1000 px wraca do układu mobilnego
+(na 375 px strona wygląda jak na telefonie), a wysokość okna poniżej ~600 px
+daje małe, ale czytelne litery dzięki `max()` w regułach pisma. Nie ma osobnego
+układu dla tabletu w poziomie — dostaje planszę 16:9 tak samo jak laptop;
+dlatego też **emulacja obrotu (sekcja 6) nie włącza się na układzie
+desktopowym** (`isDesktopLayout()` w app.js sprawdza ten sam próg co CSS):
+plansza jest już pozioma i mieści się w oknie, a obrót tylko odwróciłby układ.
+
