@@ -21,18 +21,18 @@ window.PORTFOLIO_DATA = {
       "image": "img/works/main-gallery/img-4437.webp",
       "focus": "50% 50%",
       "title": {
-        "pl": ["Tytuł obrazu", "linijka 2", "linijka 3"],
-        "en": ["Tytuł obrazu", "linijka 2", "linijka 3"]
+        "pl": ["Ta fala zmyła całą starą cywilizację. Zostawiła tylko czubek, żebyśmy pamiętali, skąd przyszliśmy."],
+        "en": ["Ta fala zmyła całą starą cywilizację. Zostawiła tylko czubek, żebyśmy pamiętali, skąd przyszliśmy."]
       },
       "technique": {
         "pl": "olej na płótnie",
         "en": "olej na płótnie"
       },
-      "dimensions": "100 × 80 cm",
-      "year": "202x",
+      "dimensions": "200 × 150 cm",
+      "year": "2026",
       "text": {
-        "pl": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida. Risus commodo viverra maecenas accumsan lacus vel facilisis. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida.",
-        "en": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida. Risus commodo viverra maecenas accumsan lacus vel facilisis. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida."
+        "pl": "Obraz przedstawia pewne zdarzenie z mojego okresu dojrzewania, kiedy ojczym zabrał mnie do swojego kolegi, a ten pokazywał mi filmiki na YouTube z żółtymi napisami o kosmitach. Zastosowałem prekspektywę pierwszosobową, aby jak najbardziej bezpośrednio oddać atmosferę tej sceny.",
+        "en": "Obraz przedstawia pewne zdarzenie z mojego okresu dojrzewania, kiedy ojczym zabrał mnie do swojego kolegi, a ten pokazywał mi filmiki na YouTube z żółtymi napisami o kosmitach. Zastosowałem prekspektywę pierwszosobową, aby jak najbardziej bezpośrednio oddać atmosferę tej sceny."
       }
     },
     {
