@@ -746,6 +746,18 @@ function setImage(img, work) {
     img.removeAttribute('sizes');
   }
 
+  // Zaślepka LQIP jest tylko na czas ładowania. Miniaturka ma własne,
+  // zaokrąglone proporcje (24 px szerokości), więc przy skrajnych formatach
+  // jej prostokąt bywa o kilka pikseli wyższy/szerszy od obrazu i wystawała
+  // spod niego jako rozmyta ramka. Po wczytaniu bitmapy chowamy tło — `load`
+  // odpala się też po podmianie na pełną rozdzielczość.
+  if (frame && img.dataset && !img.dataset.lqipBound) {
+    img.dataset.lqipBound = '1';
+    on(img, 'load', () => {
+      if (frame) frame.style.backgroundImage = '';
+    });
+  }
+
   // Pełna rozdzielczość czeka w danych slajdu — do <img> trafia tylko po
   // powiększeniu (upgradeArtwork), więc zwykłe oglądanie jej nie pobiera.
   img.dataset.full = work.full || '';
@@ -755,12 +767,19 @@ function setImage(img, work) {
   img.alt = titlePlain(work) || 'Praca malarska';
   applyPlaceholder(frame, work);
   img.src = work.image;
+
+  // Ta sama praca po zmianie języka/slajdu: bitmapa jest już w pamięci, więc
+  // przeglądarka nie musi ponownie odpalić `load` — zaślepkę chowamy od razu
+  // (inaczej jej kilka pikseli wystawałoby spod obrazu jako rozmyta ramka).
+  if (frame && img.complete && img.naturalWidth) frame.style.backgroundImage = '';
 }
 
 // Zaślepka pola obrazu: rozmyta miniaturka (~0,2 KB base64) malowana dokładnie
 // w prostokącie obrazu (background-size: contain). Widać ją natychmiast po
 // zmianie slajdu — zamiast poprzedniej pracy wiszącej na ekranie, dopóki nowy
-// plik nie dojedzie (spec: szybkość ładowania).
+// plik nie dojedzie (spec: szybkość ładowania). Po wczytaniu obrazu tło jest
+// zdejmowane (patrz setImage): miniaturka ma zaokrąglone proporcje i przy
+// skrajnych formatach wystawałaby spod obrazu jako rozmyta ramka.
 function applyPlaceholder(frame, work) {
   if (!frame || !frame.style) return;
   frame.style.backgroundImage = work && work.lqip ? 'url("' + work.lqip + '")' : '';
@@ -846,17 +865,22 @@ function zoomOffset(point, origin, z) {
 }
 
 // Dopuszczalne przesunięcie JEDNEJ osi (min/max w px ekranu). Obraz jest
-// wyśrodkowany w polu, a po powiększeniu nie może odsłonić tła pola — dlatego
-// granice liczymy od krawędzi pola. Gdy powiększony obraz jest mniejszy od pola
-// (np. --zoom-factor blisko 1), zwracamy jedną wartość = wyśrodkowanie.
+// wyśrodkowany w polu (object-fit: contain), a transformacja skaluje PUDEŁKO
+// <img>, czyli całe pole, wokół jego lewego górnego rogu. Dlatego także
+// wyśrodkowanie obrazu (offset) rośnie ze skalą: po powiększeniu o z górna
+// krawędź obrazu jest na wysokości offset × z. Wcześniej granice liczyły
+// offset dla 1×, więc panoramowanie zatrzymywało się przed krawędzią pola
+// (zostawał pas zaślepki LQIP). Gdy powiększony obraz nadal nie pokrywa pola,
+// zwracamy jedną wartość = wyśrodkowanie (bez panoramowania w tej osi).
 function zoomPanLimits(baseSize, boxSize, z) {
   const scaled = baseSize * z;
-  const offset = (boxSize - baseSize) / 2; // wyśrodkowanie obrazu w polu (CSS: center)
+  const offset = (boxSize - baseSize) / 2; // wyśrodkowanie obrazu w polu (1×)
+  const scaledOffset = offset * z;         // to samo po transformacji
   if (scaled <= boxSize) {
-    const centered = (baseSize - scaled) / 2;
+    const centered = (boxSize - scaled) / 2 - scaledOffset;
     return { min: centered, max: centered };
   }
-  return { min: boxSize - offset - scaled, max: -offset };
+  return { min: boxSize - scaledOffset - scaled, max: -scaledOffset };
 }
 
 function clampValue(value, min, max) {
@@ -873,18 +897,23 @@ function clampValue(value, min, max) {
 function zoomGeometry(frame, image) {
   if (!frame || !image || typeof frame.getBoundingClientRect !== 'function') return null;
   const box = frame.getBoundingClientRect();
-  let baseWidth = image.offsetWidth;
-  let baseHeight = image.offsetHeight;
+  if (!box || !box.width || !box.height) return null;
+
   const ratio = image.naturalWidth && image.naturalHeight
     ? image.naturalWidth / image.naturalHeight
     : 0;
-  if (ratio > 0 && baseWidth > 0 && baseHeight > 0) {
-    // contain: obraz mieści się w polu w całości, więc jeden wymiar zostaje
-    // pełny, a drugi kurczy się do proporcji pliku.
+  // contain: obraz mieści się w polu w całości, więc jeden wymiar zostaje
+  // pełny, a drugi kurczy się do proporcji pliku. Liczymy od rect POLA
+  // (ułamkowe piksele), a nie od offsetWidth/Height (zaokrąglone do int),
+  // żeby granice lupy nie miały subpikselowego szwu.
+  let baseWidth = box.width;
+  let baseHeight = box.height;
+  if (ratio > 0) {
     if (baseWidth / baseHeight > ratio) baseWidth = baseHeight * ratio;
     else baseHeight = baseWidth / ratio;
   }
-  if (!box || !box.width || !box.height || !baseWidth || !baseHeight) return null;
+  if (!baseWidth || !baseHeight) return null;
+
   return {
     // origin transformacji (transform-origin: 0 0) to lewy górny róg pudełka
     // <img>, czyli róg pola — dlatego granice liczymy od pola, a nie od
@@ -894,7 +923,10 @@ function zoomGeometry(frame, image) {
     width: box.width,
     height: box.height,
     baseWidth,
-    baseHeight
+    baseHeight,
+    // gdzie w polu zaczyna się sam obraz (object-fit: contain, wyśrodkowany)
+    offsetX: (box.width - baseWidth) / 2,
+    offsetY: (box.height - baseHeight) / 2
   };
 }
 
@@ -1000,10 +1032,22 @@ function createZoom(frame, image) {
     if (!geometry) return;
 
     const factor = readCssNumber('--zoom-factor', 2);
-    const z = factor > 1 ? factor : 2; // 1× i mniej = brak powiększenia, więc zapas
-    // Punkt dotknięcia przycięty do obrazu — tap w białym marginesie pola też działa.
-    const localX = clampValue(clientX - geometry.left, 0, geometry.baseWidth);
-    const localY = clampValue(clientY - geometry.top, 0, geometry.baseHeight);
+    const preferred = factor > 1 ? factor : 2; // 1× i mniej = brak powiększenia
+    // Minimalna skala, która pokrywa CAŁE pole. Przy skrajnych proporcjach
+    // (panorama 3:1 w polu 1,3:1, portret 0,6:1) samo 2× nie wypełnia pola
+    // w jednej osi — odsłonięty fragment zaślepki LQIP wyglądałby jak rozmyta
+    // ramka, a panoramowanie nie mogło dojechać do krawędzi. 0,2% zapasu
+    // chroni przed subpikselowym szwem na krawędzi.
+    const cover = Math.max(
+      geometry.width / geometry.baseWidth,
+      geometry.height / geometry.baseHeight
+    );
+    const z = Math.max(preferred, cover * 1.002);
+    // Punkt dotknięcia przycięty do PROSTOKĄTA OBRAZU (a nie do pola): tap
+    // w białym marginesie nad/pod panoramą też powiększa, ale kotwiczy zoom
+    // na krawędzi obrazu, więc zaślepka nie zostaje odsłonięta.
+    const localX = clampValue(clientX - geometry.left, geometry.offsetX, geometry.offsetX + geometry.baseWidth);
+    const localY = clampValue(clientY - geometry.top, geometry.offsetY, geometry.offsetY + geometry.baseHeight);
     const limitX = zoomPanLimits(geometry.baseWidth, geometry.width, z);
     const limitY = zoomPanLimits(geometry.baseHeight, geometry.height, z);
 

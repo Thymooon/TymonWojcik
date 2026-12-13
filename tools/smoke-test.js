@@ -14,7 +14,9 @@
         każdy obraz z data/works.js ma wpis w manifeście, blok preloadu
         w index.html zgadza się z pierwszą pracą,
      6. podpis pracy obok obrazu (tytuł / technika / wymiary · rok) — element
-        widoczny tylko na desktopie.
+        widoczny tylko na desktopie,
+     7. lupa obrazu: pokrycie pola (także przy skrajnych proporcjach) i
+        panoramowanie do każdej krawędzi (granice liczone ze skalą).
    =================================================================== */
 'use strict';
 
@@ -297,6 +299,11 @@ function testSetImage() {
 
   equal('tło pola = LQIP', app.frameA.style.backgroundImage, 'url("' + work.lqip + '")');
 
+  // Po wczytaniu obrazu zaślepka jest zbędna — jej zaokrąglone proporcje
+  // (24 px szerokości) mogłyby wystawać spod obrazu jako rozmyta ramka.
+  app.imgA.dispatch('load');
+  equal('po wczytaniu obrazu: LQIP zdjęty', app.frameA.style.backgroundImage, '');
+
   equal('setImage nie pobiera pełnego pliku', app.images.length, 0);
 
   setImage(app.imgA, null);
@@ -515,6 +522,89 @@ function testCaption() {
   equal('bez pracy: treść pusta', app.captionA.textContent, '');
 }
 
+/* --- 7. Lupa: pokrycie pola i panoramowanie do krawędzi ------------- */
+
+function testZoom() {
+  console.log('\n7. Lupa obrazu: granice panoramowania i pokrycie pola');
+
+  const app = createApp();
+  const work = app.call('normalizeData(window.PORTFOLIO_DATA)').works[0];
+  const setImage = app.get('setImage');
+  const zoomGeometry = app.get('zoomGeometry');
+  const zoomPanLimits = app.get('zoomPanLimits');
+
+  // Pole 340 × 530 (jak na telefonie) i panorama 3385 × 1093 (3,1:1) —
+  // skrajny przypadek: przy 2× obraz miałby 600 px wysokości, czyli NIE
+  // pokrywałby pola (stąd pas LQIP i brak dojazdu do krawędzi).
+  app.imgA.naturalWidth = 3385;
+  app.imgA.naturalHeight = 1093;
+  setImage(app.imgA, work);
+
+  const geometry = zoomGeometry(app.frameA, app.imgA);
+  const expectedBaseHeight = 340 * 1093 / 3385;
+  ok('geometria: obraz wpisany w pole z zachowaniem proporcji',
+    !!geometry
+      && Math.abs(geometry.baseWidth - 340) < 0.001
+      && Math.abs(geometry.baseHeight - expectedBaseHeight) < 0.001
+      && Math.abs(geometry.offsetY - (530 - expectedBaseHeight) / 2) < 0.001,
+    JSON.stringify(geometry));
+
+  // Gdy powiększenie nie pokrywa osi, obraz ma być wyśrodkowany — zakres
+  // min/max musi być poprawny (wcześniej był odwrócony: min > max).
+  const centered = zoomPanLimits(300, 686, 2);
+  ok('oś bez pokrycia: wyśrodkowanie zamiast odwróconego zakresu',
+    centered.min === centered.max && Math.abs(centered.min + 343) < 0.001,
+    JSON.stringify(centered));
+
+  const zoom = app.get('createZoom')(app.frameA, app.imgA);
+  const drag = (dx, dy, id) => {
+    app.frameA.dispatch('pointerdown', {
+      pointerId: id, button: 0, clientX: 170, clientY: 265, preventDefault() {}
+    });
+    app.frameA.dispatch('pointermove', { pointerId: id, clientX: 170 + dx, clientY: 265 + dy });
+    app.frameA.dispatch('pointerup', { pointerId: id, clientX: 170 + dx, clientY: 265 + dy });
+  };
+
+  // Tap nad obrazem (w białym marginesie pola): zoom ma się zakotwiczyć na
+  // krawędzi OBRAZU i pokryć całe pole.
+  app.frameA.dispatch('pointerdown', {
+    pointerId: 1, button: 0, clientX: 170, clientY: 10, preventDefault() {}
+  });
+  app.frameA.dispatch('pointerup', { pointerId: 1, clientX: 170, clientY: 10 });
+
+  const state = zoom.state;
+  const top = state.ty + geometry.offsetY * state.z;
+  const bottom = top + geometry.baseHeight * state.z;
+  const cover = Math.max(geometry.width / geometry.baseWidth, geometry.height / geometry.baseHeight);
+  ok('zoom pokrywa całe pole (skala >= cover)',
+    state.z >= cover - 0.000001, 'z=' + state.z + ', cover=' + cover);
+  ok('tap nad obrazem: obraz pokrywa górną krawędź pola',
+    top <= 0.0001, 'top=' + top);
+  ok('tap nad obrazem: żadnego pasa LQIP na dole',
+    bottom >= geometry.height - 0.01, 'bottom=' + bottom);
+
+  // Poziomo: obraz jest szerszy niż pole, więc dojazd do OBU krawędzi.
+  drag(10000, 0, 2);
+  equal('pan w prawo: lewa krawędź obrazu = lewa krawędź pola',
+    Math.round(state.tx * 100) / 100, 0);
+
+  drag(-10000, 0, 3);
+  const minX = geometry.width - geometry.baseWidth * state.z;
+  ok('pan w lewo: prawa krawędź obrazu = prawa krawędź pola',
+    Math.abs(state.tx - minX) < 0.01, 'tx=' + state.tx + ', minX=' + minX);
+
+  // Pionowo: panorama po powiększeniu pokrywa pole, więc też dojazd do obu
+  // krawędzi (wcześniej granice kończyły się w połowie drogi).
+  drag(0, 10000, 4);
+  ok('pan w dół: górna krawędź obrazu = górna krawędź pola',
+    Math.abs(state.ty + geometry.offsetY * state.z) < 0.01, 'ty=' + state.ty);
+
+  drag(0, -10000, 5);
+  ok('pan w górę: dolna krawędź obrazu = dolna krawędź pola',
+    Math.abs(state.ty + geometry.offsetY * state.z + geometry.baseHeight * state.z - geometry.height) < 0.01,
+    'ty=' + state.ty);
+}
+
 /* --- Start --------------------------------------------------------- */
 
 (async function main() {
@@ -524,6 +614,7 @@ function testCaption() {
   await testUpgrade();
   testFileAudit();
   testCaption();
+  testZoom();
 
   console.log('\n' + passed + ' OK / ' + failed + ' FAIL');
   if (failed > 0) process.exitCode = 1;

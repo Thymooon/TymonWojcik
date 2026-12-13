@@ -283,9 +283,12 @@ poniżej 13 px. Obraz, odstępy i strzałki skalują się bez ograniczeń.
 - **F (kontakt):** bez zmian w pomyśle — trzy obrócone linki rozłożone na całą
   szerokość planszy, strzałka powrotu w lewym górnym rogu.
 
-**Mysz:** kliknięcie w obraz = powiększenie 2× (na dotyku 3×) i dopiero wtedy
-pełna rozdzielczość — bez zmian w logice. Linki i przyciski mają delikatny
-hover (`opacity`) i widoczny fokus z klawiatury (`:focus-visible`).
+**Mysz:** kliknięcie w obraz = powiększenie co najmniej 2× (na dotyku co najmniej
+3×) i dopiero wtedy pełna rozdzielczość — bez zmian w logice. Przy skrajnych
+proporcjach (panorama 3:1 w polu 1,3:1, portret 0,6:1) lupa dobiera większą
+skalę, żeby powiększony obraz pokrył całe pole i nie odsłaniał zaślepki LQIP.
+Linki i przyciski mają delikatny hover (`opacity`) i widoczny fokus z klawiatury
+(`:focus-visible`).
 
 **Pole obrazu ma stały rozmiar.** `.artwork-container` trzyma sztywne
 928 × 686 jednostek, ma `contain: paint`, a `<img>` jest w nim **dzieckiem

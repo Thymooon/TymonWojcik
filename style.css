@@ -70,12 +70,15 @@
       np. title: "Emigracja zarobkowa | mojej matki" w data/works.js.
 
    7) LUPA OBRAZU (ekrany A i D) — tap = przybliżenie, tap = powrót:
-        --zoom-factor   ile razy większy obraz po tapnięciu (2 = 200%)
+        --zoom-factor   MINIMALNE powiększenie po tapnięciu (2 = 200%)
         --zoom-ms       czas najazdu i powrotu (ms); 0 = bez animacji
       Jedno tapnięcie w obraz przybliża go w miejscu palca, drugie tapnięcie
       wraca do 1×, a przeciągnięcie palcem po powiększeniu panoramuje obraz
       (punkt, w który tapnąłeś, zostaje zaczepieniem). Przesunięcie jest
-      ograniczone do krawędzi obrazu — nigdy nie odsłania białego tła pola.
+      ograniczone do krawędzi obrazu — nigdy nie odsłania tła pola.
+      Gdy --zoom-factor nie wystarcza, żeby pokryć całe pole (panorama 3:1
+      w polu 1,3:1, portret 0,6:1), app.js dobiera większą skalę (cover):
+      inaczej po bokach zostawał pas zaślepki LQIP — rozmyta ramka.
       Gesty i geometria: app.js, sekcja "Lupa obrazu"; tu tylko wygląd.
       OSTROŚĆ: gdy palec się rusza i gdy trwa animacja, app.js używa
       translate3d + will-change (płynność, warstwa GPU). Po puszczeniu palca
@@ -90,7 +93,9 @@
         zoom 2 (Mac, DPR 2)     -> ~1200 px
         zoom 3 (iPhone, DPR 3)  -> ~2700 px
       --zoom-factor = 2 na desktopie, 3 na dotyku (patrz @media (pointer: coarse)
-      niżej), więc dla telefonu celujemy w ~2700 px długiego boku. Pliki WebP
+      niżej), więc dla telefonu celujemy w ~2700 px długiego boku. Skrajne
+      proporcje mogą wymagać większej skali (panorama 3:1 na telefonie ≈ 4,8×)
+      — wtedy pełna rozdzielczość 3195–3385 px jest tym ważniejsza. Pliki WebP
       w galerii głównej mają 3195–3385 px (z zapasem), a mniejsze
       (boja 1439, szybki-samochod 1660, gonitwa 1549) przy 3× będą trochę
       miększe. Malarstwo bez ostrych krawędzi znosi niedobór pikseli lepiej
@@ -137,8 +142,10 @@
   --nav-gap: 20;             /* odstęp między strzałkami a licznikiem [1/2] */
 
   /* --- lupa obrazu (ekrany A i D): tap = przybliżenie, tap = powrót --- */
-  --zoom-factor: 2;          /* ile razy większy obraz po tapnięciu (2 = 200%);
+  --zoom-factor: 2;          /* MINIMALNE powiększenie po tapnięciu (2 = 200%);
                                 czytane przez app.js (sekcja "Lupa obrazu").
+                                app.js bierze większą skalę, gdy trzeba pokryć
+                                całe pole (skrajne proporcje pracy).
                                 Na dotyku (telefon/tablet) nadpisane na 3 —
                                 patrz @media (pointer: coarse) niżej. */
   --zoom-ms: 260;            /* czas najazdu i powrotu (ms); 0 = bez animacji */
@@ -330,9 +337,11 @@ html, body {
   align-items: center;
   margin-bottom: calc(var(--artwork-gap) * var(--uy));
   /* ZAŚLEPKA (LQIP): app.js ustawia tu background-image z danych (rozmyta
-     miniaturka ~0,2 KB) i background-color = średnia barwa płótna. Prostokąt
-     "contain" pokrywa się z prostokątem obrazu, więc podmiana na pełny plik
-     nic nie przesuwa, a w czasie ładowania widać nową pracę, nie poprzednią. */
+     miniaturka ~0,2 KB). Prostokąt "contain" pokrywa się z prostokątem obrazu
+     (object-fit: contain), więc podczas ładowania widać nową pracę, nie
+     poprzednią. Po wczytaniu pliku app.js zdejmuje tło — miniaturka ma
+     zaokrąglone proporcje (24 px szerokości), więc przy skrajnych formatach
+     wystawałaby spod obrazu jako rozmyta ramka. */
   background-repeat: no-repeat;
   background-position: center;
   background-size: contain;
@@ -365,9 +374,10 @@ html, body {
      z `srcset`/`sizes` (np. `sizes: 510px` dawało obraz 510 px w polu 715 px),
      więc obraz był mniejszy od pola, a zaślepka LQIP (tła `background-size:
      contain`, liczona od POLA) wystawała wokół niego jako rozmyta ramka.
-     Teraz `object-fit: contain` wpisuje obraz dokładnie w ten sam prostokąt,
-     w którym maluje się LQIP: podmiana na pełny plik nic nie przesuwa i nic
-     nie wystaje. Gesty lupy liczą literbox z proporcji pliku — zoomGeometry. */
+     Teraz `object-fit: contain` wpisuje obraz dokładnie w prostokąt pola;
+     zaślepka jest tylko na czas ładowania i app.js zdejmuje ją po `load`
+     (jej 24-pikselowa miniaturka ma zaokrąglone proporcje). Gesty lupy liczą
+     literbox z proporcji pliku — zoomGeometry. */
   position: absolute;
   inset: 0;
   width: 100%;
