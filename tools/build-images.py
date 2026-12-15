@@ -8,8 +8,10 @@ Co robi:
         <folder>/720/<nazwa>.webp, <folder>/1024/<nazwa>.webp,
         <folder>/1600/<nazwa>.webp, <folder>/2048/<nazwa>.webp
      (tylko te, które są mniejsze od oryginału — nie powiększamy obrazów).
-  3. Dla plików JPEG (np. "inne prace") robi dodatkowo wersję WebP w pełnej
+  3. Dla plików JPEG/PNG (np. "inne prace") robi dodatkowo wersję WebP w pełnej
      rozdzielczości — to ona jest dowożona przy powiększeniu zamiast 2–4 MB JPG.
+     To samo robi dla źródeł WebP większych niż limit (np. skan 7000 × 10000 px):
+     oryginał takiego obrazu jest za duży do zdekodowania na telefonie.
   4. Zapisuje manifest data/images.js: src / srcset / sizes / lqip / full.
   5. Wstawia do index.html blok preloadu pierwszej pracy (między znacznikami).
 
@@ -52,6 +54,7 @@ WIDTHS = (720, 1024, 1600, 2048)   # warianty szerokości (px); 2048 tylko na de
 QUALITY = 82                 # WebP dla wariantów
 FULL_QUALITY = 86            # WebP w pełnej rozdzielczości (tylko ze źródeł JPEG)
 MAX_FULL_WIDTH = 4000        # większych nie ma sensu trzymać (i tak nie widać)
+MAX_FULL_HEIGHT = 6000       # ten sam limit dla wysokich portretów i skanów
 LQIP_WIDTH = 24              # miniaturka-zaślepka (~0,2 KB base64)
 LQIP_QUALITY = 60
 
@@ -126,6 +129,25 @@ def read_image_paths():
     return seen
 
 
+BAD_NAME = re.compile(r'\s')
+
+
+def check_image_paths(paths):
+    """Spacja w nazwie pliku obrazu psuje srcset — zatrzymujemy się przed budowaniem.
+
+    Atrybut `srcset` rozdziela kandydatów spacjami (".../720/a.webp 720w"), więc
+    "untitled2 kopia.webp" rozjeżdża się na dwa nieistniejące adresy i na stronie
+    zostaje pusty prostokąt. Nazwy zapisujemy z myślnikami: "untitled2-kopia.webp".
+    """
+    bad = [path for path in paths if BAD_NAME.search(path)]
+    if not bad:
+        return True
+    print('Nazwy plików obrazów nie mogą zawierać spacji (psują srcset):')
+    for path in bad:
+        print('  ' + path + '  ->  ' + BAD_NAME.sub('-', path))
+    return False
+
+
 def encode_webp(image, quality, method=6):
     buf = io.BytesIO()
     image.save(buf, 'WEBP', quality=quality, method=method)
@@ -164,16 +186,19 @@ def build_entry(rel_path):
             out.write_bytes(encode_webp(resized, QUALITY))
             variants[target] = rel(out)
 
-        # Źródło do powiększenia: oryginał (WebP) albo lżejszy WebP z JPEG-a.
+        # Źródło do powiększenia (lupa): lżejszy WebP w katalogu full/.
+        # Tworzymy go zawsze dla JPEG/PNG (oryginał waży 2–4 MB) oraz dla źródeł
+        # przekraczających limit wymiarów — np. skan 7134 × 10701 px, którego
+        # telefon nie zdekoduje (76 MP to ~300 MB pamięci na bitmapę).
         full_rel = rel_path
-        if source.suffix.lower() in ('.jpg', '.jpeg', '.png'):
+        scale = min(MAX_FULL_WIDTH / float(width), MAX_FULL_HEIGHT / float(height), 1.0)
+        if source.suffix.lower() in ('.jpg', '.jpeg', '.png') or scale < 1.0:
             full_dir = source.parent / 'full'
             full_dir.mkdir(parents=True, exist_ok=True)
             full_out = full_dir / (source.stem + '.webp')
             full_image = image
-            if width > MAX_FULL_WIDTH:
-                scale = MAX_FULL_WIDTH / width
-                full_image = image.resize((MAX_FULL_WIDTH, round(height * scale)), Image.LANCZOS)
+            if scale < 1.0:
+                full_image = image.resize((round(width * scale), round(height * scale)), Image.LANCZOS)
             full_out.write_bytes(encode_webp(full_image, FULL_QUALITY))
             full_rel = rel(full_out)
 
@@ -313,6 +338,8 @@ def main(argv=None):
     paths = read_image_paths()
     if not paths:
         print('Nie znalazłem żadnego pola "image" w data/works.js')
+        return 1
+    if not check_image_paths(paths):
         return 1
 
     print('Warianty: %s px, WebP q%d\n' % (', '.join(str(w) for w in WIDTHS), QUALITY))

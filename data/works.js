@@ -6,12 +6,20 @@
    UWAGA: tytuły, techniki, wymiary i opisy w "works" są TYMCZASOWE
    (placeholder) — do podmiany na prawdziwe. Kolejność wpisów w "works"
    = kolejność slajdów w galerii głównej (A).
+   W "otherWorks" (ekran D) tytuły pochodzą z nazw plików zdjęć, a technika,
+   wymiary, rok i opis to nadal placeholder. Nazwy plików obrazów bez spacji
+   (spacja psuje srcset — pilnuje tego tools/build-images.py).
 
    TYTUŁ: może być tekstem albo tablicą linijek — tablica jest teraz sklejana
    spacjami, a o łamaniu na ekranie B decyduje app.js (1, 2 albo 3 linijki,
    zawsze "po równo" i zawsze bez wpływu na resztę tekstu).
    Wymuszone łamanie w konkretnym miejscu: znak "|" w tytule,
    np. "Emigracja zarobkowa | mojej matki".
+
+   WYRÓŻNIENIA — tylko w "text" (opis pracy) i "bio": *kursywa*,
+   **pogrubienie**, ***kursywa + pogrubienie*** (jak w Markdownie).
+   Gwiazdki muszą się domykać, zagnieżdżanie nie działa, a w tytule
+   gwiazdki są zwykłym tekstem (tytuł ma własne łamanie znakiem "|").
    ============================================================ */
 
 window.PORTFOLIO_DATA = {
@@ -31,7 +39,7 @@ window.PORTFOLIO_DATA = {
       "dimensions": "200 × 150 cm",
       "year": "2026",
       "text": {
-        "pl": "Obraz przedstawia pewne zdarzenie z mojego okresu dojrzewania, kiedy ojczym zabrał mnie do swojego kolegi, a ten pokazywał mi filmiki na YouTube z żółtymi napisami o kosmitach. Zastosowałem prekspektywę pierwszosobową, aby jak najbardziej bezpośrednio oddać atmosferę tej sceny.",
+        "pl": "W okresie dojrzewania ojczym zabrał mnie do swojego kolegi. Ten pokazał mi na swoim ogromnym telewizorze w salonie filmik z YouTube o spisku światowego rządu, który miał ukrywać istnienie kosmitów. Według teorii z filmu obcy byli bóstwami z mitologii: stworzyli ludzi i cuda starożytnego świata, a potem sprowadzili na ludzkość biblijny potop. Ekran na obrazie przedstawia kulminacyjny moment nagrania, w którym za dowód podaje się lepiej zachowany wierzchołek piramidy Chefrena, rzekomo wyznaczający linię zalania świata starożytnego. Tytuł jest luźnym przytoczeniem słów kolegi ojczyma o pozaziemskim pochodzeniu ludzkiej cywilizacji. Nie podzielam tych poglądów, a jednocześnie przeczuwałem, że znalazłem się w świecie męskich relacji, które były mi obce. Nie do końca wiedziałem, co powiedzieć.",
         "en": "Obraz przedstawia pewne zdarzenie z mojego okresu dojrzewania, kiedy ojczym zabrał mnie do swojego kolegi, a ten pokazywał mi filmiki na YouTube z żółtymi napisami o kosmitach. Zastosowałem prekspektywę pierwszosobową, aby jak najbardziej bezpośrednio oddać atmosferę tej sceny."
       }
     },
@@ -48,9 +56,9 @@ window.PORTFOLIO_DATA = {
         "en": "olej na płótnie"
       },
       "dimensions": "70 × 120 cm",
-      "year": "202x",
+      "year": "2026",
       "text": {
-        "pl": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida. Risus commodo viverra maecenas accumsan lacus vel facilisis. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+        "pl": "Kiedy chodziłem do gimnazjum, moja matka jeździła do Norwegii na pracę sezonową, gdzie sprzątała domki na Lofotach. Jechała fordem pumą, własnym autem. Dyptyk przedstawia jedną z tych podróży z jej miejsca za kierownicą: na dole dłoń, kierownica i zegary, na górze droga nocą przez przednią szybę. Scena przedstawia moment, w którym jej długa podróż jest przerwana przez przechodzące stado kóz w scenerii fiordów. W aucie nie działa jedna lampa. Użycie perspektywy pierwszoosobowej ma na celu scentrowanie doświadczenia na bohaterce obrazu, moim wyobrażeniu jak ten przejazd wyglądał w oparciu o zdjęcie kóz, jakie dostałem.",
         "en": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida. Risus commodo viverra maecenas accumsan lacus vel facilisis. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
       }
     },
@@ -66,10 +74,10 @@ window.PORTFOLIO_DATA = {
         "pl": "olej na płótnie",
         "en": "olej na płótnie"
       },
-      "dimensions": "130 × 90 cm",
-      "year": "202x",
+      "dimensions": "100 × 70 cm",
+      "year": "2026",
       "text": {
-        "pl": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+        "pl": "Obrazy z tego cyklu narodziły się z chęci oddania ucieleśnionego doświadczenia prędkości. Powstał na podstawie malarskiej interpretacji wrażenia rozgrywki w grach wyścigowych z sezonowych nadmorskich salonów. Pewnego czasu ten motyw był mi bliski kiedy pracowałem na polu kempingowym. Chciałem oddać wrażenie ucieleśnienia i ucieczki od tu teraz na jaki pozwala wirtualna stymulacja opierająca się na prędkości. Wtrącenia innych obrazów do kompozycji znaczą moją gonitwę myśli i asocjacji w trakcie, myślałem o prędkości w kontekście Virilio. Jako o zasadzie cywilizacji, jak jej pozyskiwanie i dążenie układa nasz świat, istnieje przed nakładką społeczno-ekonomiczną.",
         "en": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur."
       }
     },
@@ -86,9 +94,9 @@ window.PORTFOLIO_DATA = {
         "en": "olej na płótnie"
       },
       "dimensions": "100 × 105 cm",
-      "year": "202x",
+      "year": "2026",
       "text": {
-        "pl": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida. Risus commodo viverra maecenas accumsan lacus vel facilisis.",
+        "pl": "Obrazy z tego cyklu narodziły się z chęci oddania ucieleśnionego doświadczenia prędkości. Powstał na podstawie malarskiej interpretacji wrażenia rozgrywki w grach wyścigowych z sezonowych nadmorskich salonów. Pewnego czasu ten motyw był mi bliski kiedy pracowałem na polu kempingowym. Chciałem oddać wrażenie ucieleśnienia i ucieczki od tu teraz na jaki pozwala wirtualna stymulacja opierająca się na prędkości. Wtrącenia innych obrazów do kompozycji znaczą moją gonitwę myśli i asocjacji w trakcie, myślałem o prędkości w kontekście Virilio. Jako o zasadzie cywilizacji, jak jej pozyskiwanie i dążenie układa nasz świat, istnieje przed nakładką społeczno-ekonomiczną.",
         "en": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida. Risus commodo viverra maecenas accumsan lacus vel facilisis."
       }
     },
@@ -210,11 +218,11 @@ window.PORTFOLIO_DATA = {
   "otherWorks": [
     {
       "id": "other-01",
-      "image": "img/works/other-works/img-2933.jpg",
+      "image": "img/works/other-works/does-death-come-alone-or-in-eager-reinforcements-2.webp",
       "focus": "50% 50%",
       "title": {
-        "pl": ["Tytuł innej pracy", "linijka 2", "linijka 3"],
-        "en": ["Tytuł innej pracy", "linijka 2", "linijka 3"]
+        "pl": ["Does death come alone or in eager reinforcements"],
+        "en": ["Does death come alone or in eager reinforcements"]
       },
       "technique": {
         "pl": "olej na płótnie",
@@ -229,11 +237,11 @@ window.PORTFOLIO_DATA = {
     },
     {
       "id": "other-02",
-      "image": "img/works/other-works/img-2959.jpg",
+      "image": "img/works/other-works/drzwi-kopia.jpg",
       "focus": "50% 50%",
       "title": {
-        "pl": ["Tytuł obrazu", "linijka 2", "linijka 3"],
-        "en": ["Tytuł obrazu", "linijka 2", "linijka 3"]
+        "pl": ["Drzwi"],
+        "en": ["Drzwi"]
       },
       "technique": {
         "pl": "olej na płótnie",
@@ -248,11 +256,11 @@ window.PORTFOLIO_DATA = {
     },
     {
       "id": "other-03",
-      "image": "img/works/other-works/drzwi-kopia.jpg",
+      "image": "img/works/other-works/mlody-olbinczyk.webp",
       "focus": "50% 50%",
       "title": {
-        "pl": ["Drzwi", "linijka 2", "linijka 3"],
-        "en": ["Drzwi", "linijka 2", "linijka 3"]
+        "pl": ["Młody ołbińczyk"],
+        "en": ["Młody ołbińczyk"]
       },
       "technique": {
         "pl": "olej na płótnie",
@@ -264,10 +272,29 @@ window.PORTFOLIO_DATA = {
         "pl": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida. Risus commodo viverra maecenas accumsan lacus vel facilisis.",
         "en": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida. Risus commodo viverra maecenas accumsan lacus vel facilisis."
       }
+    },
+    {
+      "id": "other-04",
+      "image": "img/works/other-works/untitled2-kopia.webp",
+      "focus": "50% 50%",
+      "title": {
+        "pl": ["Untitled 2"],
+        "en": ["Untitled 2"]
+      },
+      "technique": {
+        "pl": "olej na płótnie",
+        "en": "olej na płótnie"
+      },
+      "dimensions": "70 × 90 cm",
+      "year": "202x",
+      "text": {
+        "pl": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida. Risus commodo viverra maecenas accumsan lacus vel facilisis.",
+        "en": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida. Risus commodo viverra maecenas accumsan lacus vel facilisis."
+      }
     }
   ],
   "bio": {
-    "pl": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida. Risus commodo viverra maecenas accumsan lacus vel facilisis. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida. Risus commodo viverra maecenas accumsan lacus vel facilisis. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+    "pl": "**Tymon Wójcik (ur. w Gdańsku) – malarz, absolwent wrocławskiej ASP (dyplom 2026). Maluje świat międzyludzki, w którym dorastał, odwołując się do własnych doświadczeń i historii osób sobie bliskich. Urodził się w Polsce post-transformacyjnej, gdzie drobnomieszczańska autonarracja stała się dominująca. Używa tradycyjnie elitarnego medium malarstwa olejnego, by opowiadać o niestabilnej rzeczywistości życia na peryferiach Zachodu.** \n\n Wystawy zbiorowe: \n\n ***Dywany naszych dziadów***, kolektyw Aleja Dywanowa, Galeria MD_S, osoby kuratorskie: Tala Jaszewska, Kacper Kapiwąs, Noah Kłosiński, Inga Reszuta, Jan Skorulski, Ida Szyndlar, Monika Wojciechowicz, Wrocław, 2026 \n\n ***Aleja Dywanowa***, kolektyw Aleja Dywanowa, ROD \"Nad Widawą\”, osoby kuratorskie: Tala Jaszewska, Kacper Kapiwąs, Noah Kłosiński, Inga Reszuta, Jan Skorulski, Ida Szyndlar, Monika Wojciechowicz, Wrocław, 2025 \n\n ***Patawystawa***, świat.komputer, Warszawskie muzeum komputerów i gier, kurator: Jeremi Nowiński, Warszawa, 2025 \n\n Publikacje zbiorowe: \n\n ***Zjawy***, Magazyn Szkice, 2026",
     "en": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida. Risus commodo viverra maecenas accumsan lacus vel facilisis. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida. Risus commodo viverra maecenas accumsan lacus vel facilisis. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
   },
   "contact": {

@@ -54,6 +54,8 @@ Strona jest budowana wg mockupów (pliki `mockups/*.png`) oraz tego dokumentu. G
 ### E. O mnie / bio
 
 - Wyjustowany tekst biograficzny (w mockupie lorem ipsum) na tle wyblakłego zdjęcia twarzy w skali szarości.
+- Złamania linii: w `bio` (i w `text` opisu pracy) `\n` = nowa linia, a `\n\n` = jedna pusta linia — pisane jako escape w stringu `data/works.js`. Reguły `.bio-text` i `.about-description` mają `white-space: pre-line`; linie zakończone wymuszonym łamaniem nie są rozciągane przez `justify` (traktowane jak ostatnia linia akapitu). Znak `|` łamie **tylko tytuł** — w bio/opisie zostałby zwykłym znakiem.
+- Wyróżnienia w `bio` i `text`: `*kursywa*`, `**pogrubienie**`, `***kursywa + pogrubienie***` (pisane wprost w stringu). `renderRichText` w `app.js` zamienia je na `<em>`/`<strong>` budowane z węzłów DOM — bez `innerHTML`, więc dowolny znak z danych jest bezpieczny. Gwiazdki muszą się domykać, a wyróżnień nie zagnieżdżamy; niepasujące `*` zostają zwykłym tekstem. W `title` gwiazdki są tylko tekstem (tytuł ma własne łamanie `|`).
 - `<----` w **lewym górnym rogu**: powrót. Tekst zaczyna się pod strzałką.
 
 ### F. Kontakt
@@ -84,6 +86,8 @@ Prace trzymaj w jednym pliku `data/works.json` (albo podobnym), nie w HTML. Dwa 
 ```
 
 Nowa praca = nowy wpis w pliku, bez zmian w kodzie. Dane wczytaj raz na starcie i trzymaj w pamięci.
+
+W `text` i `bio` złamanie linii to escape `\n`, a pusta linia — `\n\n` (np. `"Akapit pierwszy.\n\nAkapit drugi."`). Nie wstawiaj w string dosłownego Entera — kończy string i psuje składnię. Znak `|` w `title` wymusza łamanie tylko w tytule; w opisie i bio zostałby wyświetlony jako zwykły tekst. W `text` i `bio` działają też wyróżnienia: `*kursywa*`, `**pogrubienie**`, `***kursywa + pogrubienie***` (tylko te trzy formy, bez zagnieżdżania — patrz sekcja E).
 
 Pola tekstowe są w obiektach kluczowanych językiem (`pl`, `en`). Pola `en` zawierają na razie **te same wartości co `pl`** (kopia, bez tłumaczenia). **Nie tłumacz niczego na angielski.** Późniejsze tłumaczenie ma sprowadzać się do podmiany wartości w polach `en`, bez zmian w kodzie.
 
@@ -128,6 +132,10 @@ Skrypt zapisuje warianty 720/1024/1600/2048 px (WebP) w podkatalogach obok orygi
 `sizes` jest liczone **osobno dla każdej pracy**, z jej proporcji: generator zna pole obrazu na planszy desktopowej (928 × 686 jednostek, sekcja 10) i wie, czy praca jest ograniczona wysokością (portret), czy szerokością (pejzaż), więc podaje realną szerokość w `vw` zamiast jednej wartości dla wszystkich. Warunek `(min-width: 1000px) and (min-aspect-ratio: 1/1)` to dokładnie ten sam próg, od którego włącza się układ desktopowy. Efekt: na Retinie 1440 px pejzaż dostaje 2048 px, a wąski portret — 1024 px, bo tyle ma na ekranie.
 
 Dodatki: zaślepka LQIP (~0,2 KB base64) widoczna natychmiast po zmianie slajdu, preload sąsiadów w tym samym wariancie co `<img>` (pomijany przy `saveData` i sieci 2G), `decode()` przed podmianą na pełną rozdzielczość (bez migotania). Efekt: pierwszy slajd 1071 KB → 39 KB, cała galeria startowa → 1,2 MB.
+
+Pełna wersja do lupy jest zawsze WebP. Dla źródeł JPEG/PNG powstaje osobny plik w `full/` (oryginał waży 2–4 MB), a dla źródeł WebP zostaje oryginał — chyba że przekracza 4000 × 6000 px (np. skan 7134 × 10701 px), wtedy też idzie do `full/` zmniejszony: telefon nie zdekoduje 76 megapikseli.
+
+Nazwy plików obrazów **bez spacji** (małe litery, cyfry, myślniki): `srcset` rozdziela warianty spacjami, więc „untitled2 kopia.webp” rozjeżdża się na dwa nieistniejące adresy i na stronie zostaje pusty prostokąt. Generator przerywa wtedy z komunikatem i podpowiada nazwę z myślnikami.
 
 ### Pamięć podręczna (`?v=` w `index.html`)
 

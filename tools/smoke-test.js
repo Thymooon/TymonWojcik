@@ -16,7 +16,11 @@
      6. podpis pracy obok obrazu (tytuł / technika / wymiary · rok) — element
         widoczny tylko na desktopie,
      7. lupa obrazu: pokrycie pola (także przy skrajnych proporcjach) i
-        panoramowanie do każdej krawędzi (granice liczone ze skalą).
+        panoramowanie do każdej krawędzi (granice liczone ze skalą),
+     8. opisy pracy i bio: "\n" / "\n\n" w danych oraz white-space: pre-line
+        w CSS (inaczej przeglądarka skleja złamania linii w spację),
+     9. wyróżnienia w opisie i bio: *kursywa*, **bold**, ***bold italic***
+        (renderRichText w app.js buduje <em>/<strong>, bez innerHTML).
    =================================================================== */
 'use strict';
 
@@ -138,6 +142,10 @@ function createDocument() {
     querySelector(selector) { return selector === '.stage' ? document.stage : null; },
     querySelectorAll() { return []; },
     createElement,
+    // Węzeł tekstowy — potrzebny renderRichText i setTitleLines.
+    createTextNode(value) {
+      return { nodeType: 3, textContent: String(value) };
+    },
     addEventListener(type, handler) {
       (document.listeners[type] = document.listeners[type] || []).push(handler);
     }
@@ -274,8 +282,36 @@ function testManifestMerge() {
   const otherKey = WORKS.otherWorks[0].image;
   const otherMerged = merged.otherWorks[0];
   ok('"inne prace" też dostają warianty', otherMerged.image !== otherKey && !!MANIFEST[otherKey], otherMerged.image);
-  ok('"inne prace" mają pełny WebP zamiast wielomegabajtowego JPG',
-    /\.webp$/.test(otherMerged.full) && otherMerged.full !== otherKey, otherMerged.full);
+
+  // Pełna wersja do lupy to zawsze WebP. Dla źródeł JPEG/PNG powstaje osobny
+  // plik w katalogu full/ (oryginał waży 2–4 MB), a dla źródeł WebP zostaje
+  // oryginał — chyba że przekracza limit wymiarów z tools/build-images.py.
+  ok('pełna wersja "innych prac" to WebP', /\.webp$/.test(otherMerged.full), otherMerged.full);
+
+  const jpgSources = WORKS.works.concat(WORKS.otherWorks)
+    .map((work) => work.image)
+    .filter((image) => /\.(?:jpe?g|png)$/i.test(image));
+  const jpgBad = jpgSources.filter((image) => !MANIFEST[image]
+    || !/\.webp$/.test(MANIFEST[image].full) || MANIFEST[image].full === image);
+  ok('źródła JPEG/PNG mają pełny WebP zamiast wielomegabajtowego JPG',
+    jpgSources.length > 0 && jpgBad.length === 0,
+    jpgBad.join(', ') || 'źródeł JPG/PNG: ' + jpgSources.length);
+
+  // 4000 / 6000 px to MAX_FULL_WIDTH / MAX_FULL_HEIGHT z tools/build-images.py.
+  // Większy oryginał (np. skan 7134 × 10701 px) jest zmniejszany do pliku
+  // w full/, bo telefon nie zdekoduje 76 megapikseli.
+  const oversized = Object.keys(MANIFEST).filter((key) => {
+    const entry = MANIFEST[key];
+    return entry.width > 4000 || entry.height > 6000;
+  });
+  const oversizedBad = oversized.filter((key) => {
+    const entry = MANIFEST[key];
+    return entry.full === key
+      || fs.statSync(path.join(ROOT, entry.full)).size >= fs.statSync(path.join(ROOT, key)).size;
+  });
+  ok('obrazy ponad limit 4000 × 6000 px mają zmniejszony pełny WebP',
+    oversized.length > 0 && oversizedBad.length === 0,
+    oversizedBad.join(', ') || 'obrazów ponad limit: ' + oversized.length);
 }
 
 /* --- 2. setImage + zaślepka ---------------------------------------- */
@@ -605,6 +641,103 @@ function testZoom() {
     'ty=' + state.ty);
 }
 
+/* --- 8. Złamania linii w opisie pracy i bio ----------------------- */
+
+function testTextLines() {
+  console.log('\n8. Opis pracy i bio: złamania linii i pusta linia');
+
+  const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
+  const rule = (selector) => {
+    const start = css.indexOf(selector + ' {');
+    if (start === -1) return '';
+    return css.slice(start, css.indexOf('}', start));
+  };
+
+  // Bez pre-line przeglądarka zamienia \n na spację — "pusta linia" z danych
+  // zniknęłaby, a akapity zlałyby się w jeden blok.
+  contains('.bio-text zachowuje \\n (white-space: pre-line)',
+    rule('.bio-text'), 'white-space: pre-line');
+  contains('.about-description zachowuje \\n (white-space: pre-line)',
+    rule('.about-description'), 'white-space: pre-line');
+
+  const bio = WORKS.bio && WORKS.bio.pl ? WORKS.bio.pl : '';
+  ok('bio ma akapity rozdzielone \\n\\n', bio.indexOf('\n\n') !== -1,
+    JSON.stringify(bio.slice(0, 100)));
+  ok('bio nie używa "|" (znak łamie tylko tytuł)', bio.indexOf('|') === -1,
+    JSON.stringify((bio.match(/.{0,25}\|.{0,25}/) || [''])[0]));
+
+  // Opis pracy i bio to zwykłe stringi: każdy "|" zostałby wyświetlony jako
+  // tekst na środku zdania, więc pilnujemy, żeby nikt go tam nie użył.
+  const descriptions = WORKS.works.concat(WORKS.otherWorks || [])
+    .reduce((all, work) => {
+      const text = work.text || {};
+      if (typeof text.pl === 'string') all.push(text.pl);
+      if (typeof text.en === 'string') all.push(text.en);
+      return all;
+    }, []);
+  const pipes = descriptions.filter((text) => / \| /.test(text));
+  ok('opisy prac nie używają "|" jako łamania', pipes.length === 0,
+    pipes.join(' || ').slice(0, 120));
+}
+
+/* --- 9. Wyróżnienia w opisie pracy i bio -------------------------- */
+
+function testRichText() {
+  console.log('\n9. Wyróżnienia w opisie i bio: *kursywa*, **bold**, ***bold italic***');
+
+  ok('app.js nie wstrzykuje HTML (brak przypisań do innerHTML)',
+    !/\.innerHTML\s*=/.test(APP_SOURCE));
+  contains('opis pracy idzie przez renderRichText', APP_SOURCE,
+    'renderRichText(dom.aboutDescription');
+  contains('bio idzie przez renderRichText', APP_SOURCE,
+    'renderRichText(dom.bioText');
+
+  const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
+  ok('CSS: .bio-text strong ma wagę 700',
+    /\.bio-text strong \{[^}]*font-weight: 700/.test(css));
+  ok('CSS: .bio-text em jest kursywą',
+    /\.bio-text em \{[^}]*font-style: italic/.test(css));
+
+  const app = createApp();
+  const box = app.document.register('rich-text-test');
+  app.call('renderRichText(document.getElementById("rich-text-test"),'
+    + ' "zwykły *kursywa* **bold** ***oba*** koniec")');
+
+  const tags = box.children.map((child) => (child.nodeType === 3 ? '#text' : child.tagName));
+  equal('kolejność węzłów: tekst, em, strong, strong > em, tekst',
+    tags.join(','), '#text,EM,#text,STRONG,#text,STRONG,#text');
+  equal('*kursywa* bez gwiazdek', box.children[1].textContent, 'kursywa');
+  equal('**bold** bez gwiazdek', box.children[3].textContent, 'bold');
+  equal('***oba*** to strong > em', box.children[5].children[0].tagName, 'EM');
+  equal('***oba*** bez gwiazdek', box.children[5].children[0].textContent, 'oba');
+  equal('tekst poza wyróżnieniami zostaje nietknięty',
+    box.children[6].textContent, ' koniec');
+
+  // Niedomknięta gwiazdka ma zostać zwykłym tekstem, a nie zjeść reszty tekstu.
+  app.call('renderRichText(document.getElementById("rich-text-test"), "a * b ** c")');
+  equal('niedomknięte gwiazdki zostają tekstem',
+    box.children.map((child) => child.textContent).join(''), 'a * b ** c');
+
+  // W danych każda gwiazdka musi mieć parę — inaczej na stronie widać "*".
+  const stripMarkup = (value) => String(value || '')
+    .replace(/\*\*\*([^*]+)\*\*\*|\*\*([^*]+)\*\*|\*([^*]+)\*/g, '$1$2$3');
+  const bio = WORKS.bio && WORKS.bio.pl ? WORKS.bio.pl : '';
+  ok('bio używa wyróżnień', bio.indexOf('*') !== -1,
+    JSON.stringify(bio.slice(0, 100)));
+  equal('bio: każda gwiazdka domyka się', stripMarkup(bio).indexOf('*'), -1);
+
+  const descriptions = WORKS.works.concat(WORKS.otherWorks || [])
+    .reduce((all, work) => {
+      const text = work.text || {};
+      if (typeof text.pl === 'string') all.push(text.pl);
+      if (typeof text.en === 'string') all.push(text.en);
+      return all;
+    }, []);
+  const unbalanced = descriptions.filter((text) => stripMarkup(text).indexOf('*') !== -1);
+  ok('opisy prac: każda gwiazdka domyka się', unbalanced.length === 0,
+    unbalanced.join(' || ').slice(0, 120));
+}
+
 /* --- Start --------------------------------------------------------- */
 
 (async function main() {
@@ -615,6 +748,8 @@ function testZoom() {
   testFileAudit();
   testCaption();
   testZoom();
+  testTextLines();
+  testRichText();
 
   console.log('\n' + passed + ' OK / ' + failed + ' FAIL');
   if (failed > 0) process.exitCode = 1;

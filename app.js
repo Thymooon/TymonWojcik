@@ -470,6 +470,56 @@ function captionLine(container, className, text) {
   container.appendChild(line);
 }
 
+/* --- Wyróżnienia w tekście (opis pracy, bio) ---------------------- */
+
+// Składnia w data/works.js — trzy formy, jak w Markdownie:
+//   *kursywa*      **pogrubienie**      ***kursywa + pogrubienie***
+// Gwiazdki muszą przylegać do tekstu (bez spacji od środka), więc zwykłe
+// gwiazdki w zdaniu, np. "2 * 3", nie zamienią się w kursywę. Wyróżnień nie
+// zagnieżdżamy (np. **a *b* c** pokaże gwiazdki dosłownie); niedomknięta
+// gwiazdka zostaje zwykłym tekstem.
+//
+// Budujemy wyłącznie węzły DOM (createElement / createTextNode), więc w danych
+// może być dowolny znak (np. "<") i nic nie trafi do innerHTML
+// (spec §5: bez wstrzykiwania HTML).
+const RICH_TEXT_RE = /\*\*\*([^\s*](?:[^*]*[^\s*])?)\*\*\*|\*\*([^\s*](?:[^*]*[^\s*])?)\*\*|\*([^\s*](?:[^*]*[^\s*])?)\*/g;
+
+function renderRichText(container, text) {
+  if (!container) return;
+
+  const source = String(text || '');
+  container.textContent = '';
+  if (!source) return;
+
+  let last = 0;
+  let match;
+  RICH_TEXT_RE.lastIndex = 0;
+  while ((match = RICH_TEXT_RE.exec(source)) !== null) {
+    if (match.index > last) {
+      container.appendChild(document.createTextNode(source.slice(last, match.index)));
+    }
+    container.appendChild(richTextNode(match));
+    last = RICH_TEXT_RE.lastIndex;
+  }
+  if (last < source.length) {
+    container.appendChild(document.createTextNode(source.slice(last)));
+  }
+}
+
+// match[1] = ***oba***, match[2] = **bold**, match[3] = *kursywa*.
+function richTextNode(match) {
+  const content = match[1] || match[2] || match[3];
+  const emphasis = document.createElement('em');
+  emphasis.textContent = content;
+
+  if (match[3]) return emphasis;                // *kursywa*
+
+  const strong = document.createElement('strong');
+  if (match[1]) strong.appendChild(emphasis);   // ***kursywa + pogrubienie***
+  else strong.textContent = content;            // **pogrubienie**
+  return strong;
+}
+
 /* --- Ekran B: o pracy --------------------------------------------- */
 
 function renderAbout() {
@@ -478,7 +528,10 @@ function renderAbout() {
   renderTitle(dom.aboutTitleBlock, titleText(work));
 
   if (dom.aboutTechnique) dom.aboutTechnique.textContent = work ? localize(work.technique) : '';
-  if (dom.aboutDescription) dom.aboutDescription.textContent = work ? localize(work.text) : '';
+  // "\n" i "\n\n" w opisie pracy rysuje CSS (.about-description ma
+  // white-space: pre-line). Gwiazdki (*kursywa*, **bold**, ***oba***) zamienia
+  // na <em>/<strong> renderRichText — bez innerHTML.
+  renderRichText(dom.aboutDescription, work ? localize(work.text) : '');
   if (dom.aboutDim) dom.aboutDim.textContent = work ? (work.dimensions || '') : '';
   if (dom.aboutYear) dom.aboutYear.textContent = work ? (work.year || '') : '';
 }
@@ -695,7 +748,10 @@ function setTitleScale(container, value) {
 
 function renderBio() {
   if (!dom.bioText) return;
-  dom.bioText.textContent = localize(data.bio) || LOREM;
+  // "\n" = złamanie linii, "\n\n" = pusta linia (data/works.js). Podział robi
+  // CSS: .bio-text ma white-space: pre-line. Gwiazdki (*kursywa*, **bold**,
+  // ***oba***) zamienia na <em>/<strong> renderRichText — bez innerHTML.
+  renderRichText(dom.bioText, localize(data.bio) || LOREM);
 }
 
 /* --- Ekran F: kontakt --------------------------------------------- */

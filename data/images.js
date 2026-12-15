@@ -97,23 +97,14 @@ window.PORTFOLIO_IMAGES = {
     "srcset": "img/works/main-gallery/720/boja.webp 720w, img/works/main-gallery/1024/boja.webp 1024w",
     "sizes": "(min-width: 1000px) and (min-aspect-ratio: 1/1) 58vw, (min-width: 600px) 510px, 87vw"
   },
-  "img/works/other-works/img-2933.jpg": {
-    "width": 2267,
-    "height": 3179,
-    "full": "img/works/other-works/full/img-2933.webp",
-    "lqip": "data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAADwBQCdASoYACIAPqlIm0mmJKKhNVv4AMAVCWUAxoLwAUlYw7gG0EPQXZ/I9L5n99aEGfrxJGOeXAD+68HudzRvWMBzZsuAOjhKmjb8QFJljKy8UkNrNvKl4oEhQpRVWdJsQpzd3BevVzy0ri4phm/2IfAGjWKIqrC0+p92gWbrxV3pmrT+SBEd1qJ0Ueo++hw/j2yiH8AXbmD4NUIOh/zcXVmWBHHwlIJYDQ7oLIVAAA==",
-    "src": "img/works/other-works/1024/img-2933.webp",
-    "srcset": "img/works/other-works/720/img-2933.webp 720w, img/works/other-works/1024/img-2933.webp 1024w, img/works/other-works/1600/img-2933.webp 1600w, img/works/other-works/2048/img-2933.webp 2048w",
-    "sizes": "(min-width: 1000px) and (min-aspect-ratio: 1/1) 31vw, (min-width: 600px) 510px, 87vw"
-  },
-  "img/works/other-works/img-2959.jpg": {
-    "width": 3024,
-    "height": 2284,
-    "full": "img/works/other-works/full/img-2959.webp",
-    "lqip": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAwBACdASoYABIAPrVKnUmnJCKhMAgA4BaJYwAAUqlooD7AHWuYYpVlCAAA/u5mAH6M+J/ZfjHWSwN0v9OZA+hH8KITdPz7YsNndYF2HvujYUIz97roUmtj8LoDVDPs08diZCgDjkZSGvD2dExwXM7qgdF++0oAAAA=",
-    "src": "img/works/other-works/1024/img-2959.webp",
-    "srcset": "img/works/other-works/720/img-2959.webp 720w, img/works/other-works/1024/img-2959.webp 1024w, img/works/other-works/1600/img-2959.webp 1600w, img/works/other-works/2048/img-2959.webp 2048w",
-    "sizes": "(min-width: 1000px) and (min-aspect-ratio: 1/1) 57vw, (min-width: 600px) 510px, 87vw"
+  "img/works/other-works/does-death-come-alone-or-in-eager-reinforcements-2.webp": {
+    "width": 3435,
+    "height": 2438,
+    "full": "img/works/other-works/does-death-come-alone-or-in-eager-reinforcements-2.webp",
+    "lqip": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAAAwBQCdASoYABEAPqFGmUmmJCKhN/qoAMAUCWMAsR+OwvA5JoDZvg4zvlBrhwvKyF6gQAD826Wr/mv5rZC43vLhI3YGLIEzrDEKYG8EtaoeZ2+cAu4aeGGAoPihbRyWpqX4JjTVGJOt+DpO59V3zfx13McoMJcmVsAAAA==",
+    "src": "img/works/other-works/1024/does-death-come-alone-or-in-eager-reinforcements-2.webp",
+    "srcset": "img/works/other-works/720/does-death-come-alone-or-in-eager-reinforcements-2.webp 720w, img/works/other-works/1024/does-death-come-alone-or-in-eager-reinforcements-2.webp 1024w, img/works/other-works/1600/does-death-come-alone-or-in-eager-reinforcements-2.webp 1600w, img/works/other-works/2048/does-death-come-alone-or-in-eager-reinforcements-2.webp 2048w",
+    "sizes": "(min-width: 1000px) and (min-aspect-ratio: 1/1) 58vw, (min-width: 600px) 510px, 87vw"
   },
   "img/works/other-works/drzwi-kopia.jpg": {
     "width": 1416,
@@ -123,5 +114,23 @@ window.PORTFOLIO_IMAGES = {
     "src": "img/works/other-works/1024/drzwi-kopia.webp",
     "srcset": "img/works/other-works/720/drzwi-kopia.webp 720w, img/works/other-works/1024/drzwi-kopia.webp 1024w",
     "sizes": "(min-width: 1000px) and (min-aspect-ratio: 1/1) 25vw, (min-width: 600px) 510px, 87vw"
+  },
+  "img/works/other-works/mlody-olbinczyk.webp": {
+    "width": 7134,
+    "height": 10701,
+    "full": "img/works/other-works/full/mlody-olbinczyk.webp",
+    "lqip": "data:image/webp;base64,UklGRtAAAABXRUJQVlA4IMQAAAAwBgCdASoYACQAPqFAl0mmJCIhNUwAwBQJQBcGBZUxX1tJEMqgYzr1zkFEt1LON2mfsiOZ24AtAXkAAP7xsh9lqm2kwIjOVwAPbhCxzgu/OoAYTSm9r4QEZRpgAJ52vZE9twxt/Z53nCemJEmS+65AP52Ea1Y3dUYrlo5K2xPkrSoAMtOZXjeZqOL7iihQrfft/0STaYVE42DY6abW6/kcmpW1w+SwPI8X7WoaYTkNNZPcfI6ro8geOyLatmFJQqkmAAAA",
+    "src": "img/works/other-works/1024/mlody-olbinczyk.webp",
+    "srcset": "img/works/other-works/720/mlody-olbinczyk.webp 720w, img/works/other-works/1024/mlody-olbinczyk.webp 1024w, img/works/other-works/1600/mlody-olbinczyk.webp 1600w, img/works/other-works/2048/mlody-olbinczyk.webp 2048w",
+    "sizes": "(min-width: 1000px) and (min-aspect-ratio: 1/1) 29vw, (min-width: 600px) 510px, 87vw"
+  },
+  "img/works/other-works/untitled2-kopia.webp": {
+    "width": 2777,
+    "height": 3193,
+    "full": "img/works/other-works/untitled2-kopia.webp",
+    "lqip": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAAAwBQCdASoYABwAPrVInUmnJCKhMBgMAOAWiUAXYAIfB7PsJ/XyMTXYapWPzOdQitmq4AD+0hZm6ZsUS36uod6spAw5k+pGhBUpQwK8o3F4uFKBmJhQXDoxgWZ7r1q0qLGtY4/Pd+YKBi0dj8hozLtXDvDx065VoEVeHoGvDEZ+J3wAAAA=",
+    "src": "img/works/other-works/1024/untitled2-kopia.webp",
+    "srcset": "img/works/other-works/720/untitled2-kopia.webp 720w, img/works/other-works/1024/untitled2-kopia.webp 1024w, img/works/other-works/1600/untitled2-kopia.webp 1600w, img/works/other-works/2048/untitled2-kopia.webp 2048w",
+    "sizes": "(min-width: 1000px) and (min-aspect-ratio: 1/1) 38vw, (min-width: 600px) 510px, 87vw"
   }
 };

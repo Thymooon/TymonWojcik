@@ -69,6 +69,12 @@
       przesuwa techniki, opisu ani stopki. Wymuszone łamanie: znak "|" w tytule,
       np. title: "Emigracja zarobkowa | mojej matki" w data/works.js.
 
+      TEKST OPISU (ekran B) I BIO (ekran E): w data/works.js "\n" = złamanie
+      linii, a "\n\n" = jedna pusta linia. Reguły .about-description i .bio-text
+      mają white-space: pre-line, więc te łamania są widoczne (bez tego
+      przeglądarka sklejałaby je w zwykłą spację). Znak "|" łamie tylko tytuł —
+      w opisie i bio zostałby zwykłym tekstem na środku zdania.
+
    7) LUPA OBRAZU (ekrany A i D) — tap = przybliżenie, tap = powrót:
         --zoom-factor   MINIMALNE powiększenie po tapnięciu (2 = 200%)
         --zoom-ms       czas najazdu i powrotu (ms); 0 = bez animacji
@@ -541,12 +547,29 @@ html, body {
   font-size: calc(var(--fs-bio) * var(--ux));
   line-height: 1.6;
   text-align: justify;
+  /* Jak .about-description: "\n" = złamanie linii, "\n\n" = pusta linia. */
+  white-space: pre-line;
   color: #111;
   flex: 1;
   overflow-y: auto;
   margin-top: calc(var(--bio-top-gap) * var(--uy));
   margin-bottom: calc(var(--bio-bottom-gap) * var(--uy));
-  font-weight: bold;
+  /* Zwykły tekst (400). Żeby wrócić do pogrubienia: bold (700). */
+  font-weight: normal;
+}
+
+/* Wyróżnienia w opisie pracy i bio — składnia w data/works.js:
+   *kursywa*, **pogrubienie**, ***kursywa + pogrubienie*** (renderRichText
+   w app.js buduje <em>/<strong>). Wagi tylko 400 i 700, bo tyle ma
+   Helvetica/Arial — 500 raz wypadnie jako 400, raz jako 700. */
+.about-description strong,
+.bio-text strong {
+  font-weight: 700;
+}
+
+.about-description em,
+.bio-text em {
+  font-style: italic;
 }
 
 
@@ -603,6 +626,10 @@ html, body {
   font-size: calc(var(--fs-body) * var(--ux));
   line-height: 1.5;
   text-align: justify;
+  /* "\n" i "\n\n" z data/works.js: złamanie linii i pusta linia. Linie
+     zakończone wymuszonym łamaniem nie są rozciągane przez justify
+     (przeglądarka traktuje je jak ostatnią linię akapitu). */
+  white-space: pre-line;
   color: #222;
   flex: 1;
   overflow-y: auto;
@@ -818,9 +845,9 @@ html, body {
     --menu-item-width: 520;
 
     /* --- ekran E (bio) --- */
-    --bio-top-gap: 48;
+    --bio-top-gap: 1;
     --bio-bottom-gap: 0;
-    --bio-width: 620;         /* szerokość kolumny tekstu */
+    --bio-width: 760;         /* szerokość kolumny tekstu */
 
     /* --- ekran F (kontakt) --- */
     --contact-pad-y: 48;
