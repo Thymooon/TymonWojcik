@@ -207,7 +207,7 @@ window.PORTFOLIO_DATA = {
         "pl": "olej na płótnie",
         "en": "olej na płótnie"
       },
-      "dimensions": "160 × 80 cm",
+      "dimensions": "30 × 20 cm",
       "year": "2026",
       "text": {
         "pl": "Gablotki z pieniędzmi z nadmorskich salonów hazardowych. Pieniądz to przedmiot totemiczny z którego bije moc relacji pracy. Wydaje się nam, że nam częścią natury, że mnoży się sam z siebie, otaczamy kultem i osobliwą trwogą.",
