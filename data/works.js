@@ -105,17 +105,17 @@ window.PORTFOLIO_DATA = {
       "image": "img/works/main-gallery/img-2926.webp",
       "focus": "50% 50%",
       "title": {
-        "pl": ["Gonitwa monet", "w nadmorskim", "salonie hazardu"],
+        "pl": ["Żetony"],
         "en": ["Gonitwa monet", "w nadmorskim", "salonie hazardu"]
       },
       "technique": {
         "pl": "olej na płótnie",
         "en": "olej na płótnie"
       },
-      "dimensions": "150 × 95 cm",
-      "year": "202x",
+      "dimensions": "140 × 90 cm",
+      "year": "2026",
       "text": {
-        "pl": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida. Risus commodo viverra maecenas accumsan lacus vel facilisis. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+        "pl": "Gablotki z pieniędzmi z nadmorskich salonów hazardowych. Pieniądz to przedmiot totemiczny z którego bije moc relacji pracy. Wydaje się nam, że nam częścią natury, że mnoży się sam z siebie, otaczamy kultem i osobliwą trwogą.",
         "en": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida. Risus commodo viverra maecenas accumsan lacus vel facilisis. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
       }
     },
@@ -124,17 +124,17 @@ window.PORTFOLIO_DATA = {
       "image": "img/works/main-gallery/img-2954.webp",
       "focus": "50% 50%",
       "title": {
-        "pl": ["Portret zbiorowy", "monet"],
+        "pl": ["Szmal"],
         "en": ["Portret zbiorowy", "monet"]
       },
       "technique": {
         "pl": "olej na płótnie",
         "en": "olej na płótnie"
       },
-      "dimensions": "140 × 92 cm",
-      "year": "202x",
+      "dimensions": "130 × 80 cm",
+      "year": "2026",
       "text": {
-        "pl": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida.",
+        "pl": "Gablotki z pieniędzmi z nadmorskich salonów hazardowych. Pieniądz to przedmiot totemiczny z którego bije moc relacji pracy. Wydaje się nam, że nam częścią natury, że mnoży się sam z siebie, otaczamy kultem i osobliwą trwogą.",
         "en": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida."
       }
     },
@@ -150,10 +150,10 @@ window.PORTFOLIO_DATA = {
         "pl": "olej na płótnie",
         "en": "olej na płótnie"
       },
-      "dimensions": "120 × 87 cm",
-      "year": "202x",
+      "dimensions": "110 × 80 cm",
+      "year": "2026",
       "text": {
-        "pl": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+        "pl": "A to jest chwytak z nagrodami",
         "en": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."
       }
     },
@@ -162,7 +162,7 @@ window.PORTFOLIO_DATA = {
       "image": "img/works/main-gallery/img-2935.webp",
       "focus": "50% 50%",
       "title": {
-        "pl": ["Obiekt monitorowany", "nadmorski pawilon"],
+        "pl": ["Stoję przed automatem z pluszowymi zabawkami"],
         "en": ["Obiekt monitorowany", "nadmorski pawilon"]
       },
       "technique": {
@@ -170,9 +170,9 @@ window.PORTFOLIO_DATA = {
         "en": "olej na płótnie"
       },
       "dimensions": "90 × 120 cm",
-      "year": "202x",
+      "year": "2025",
       "text": {
-        "pl": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida. Risus commodo viverra maecenas accumsan lacus vel facilisis. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida.",
+        "pl": "Ja i chwytak z nagrodami",
         "en": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida. Risus commodo viverra maecenas accumsan lacus vel facilisis. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida."
       }
     },
@@ -181,17 +181,17 @@ window.PORTFOLIO_DATA = {
       "image": "img/works/main-gallery/img-2958.webp",
       "focus": "50% 50%",
       "title": {
-        "pl": ["Powierzchnia wody", "panorama"],
+        "pl": ["Szmal 2"],
         "en": ["Powierzchnia wody", "panorama"]
       },
       "technique": {
         "pl": "olej na płótnie",
         "en": "olej na płótnie"
       },
-      "dimensions": "200 × 65 cm",
-      "year": "202x",
+      "dimensions": "120 × 40 cm",
+      "year": "2026",
       "text": {
-        "pl": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida.",
+        "pl": "Gablotki z pieniędzmi z nadmorskich salonów hazardowych. Pieniądz to przedmiot totemiczny z którego bije moc relacji pracy. Wydaje się nam, że nam częścią natury, że mnoży się sam z siebie, otaczamy kultem i osobliwą trwogą.",
         "en": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida."
       }
     },
@@ -200,7 +200,7 @@ window.PORTFOLIO_DATA = {
       "image": "img/works/main-gallery/boja.webp",
       "focus": "50% 50%",
       "title": {
-        "pl": ["Kąpiel z boją", "widok z wody"],
+        "pl": ["10ZŁ"],
         "en": ["Kąpiel z boją", "widok z wody"]
       },
       "technique": {
@@ -208,9 +208,9 @@ window.PORTFOLIO_DATA = {
         "en": "olej na płótnie"
       },
       "dimensions": "160 × 80 cm",
-      "year": "202x",
+      "year": "2026",
       "text": {
-        "pl": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+        "pl": "Gablotki z pieniędzmi z nadmorskich salonów hazardowych. Pieniądz to przedmiot totemiczny z którego bije moc relacji pracy. Wydaje się nam, że nam częścią natury, że mnoży się sam z siebie, otaczamy kultem i osobliwą trwogą.",
         "en": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
       }
     }
